@@ -124,7 +124,7 @@ export const GlassSlider: React.FC<GlassSliderProps> = ({
       {formatTooltip && active && (
         <div
           style={{ left: `${tooltipLeftPct}%` }}
-          className="pointer-events-none absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md border border-white/20 bg-slate-900/85 backdrop-blur-md text-xs text-slate-100 tabular-nums shadow-lg whitespace-nowrap z-30"
+          className="pointer-events-none absolute -top-6 -translate-x-1/2 px-1.5 py-0.5 rounded-md border border-white/20 bg-[#0f1629]/95 backdrop-blur-md text-xs text-slate-100 tabular-nums shadow-lg whitespace-nowrap z-30"
         >
           {formatTooltip(tooltipValue)}
         </div>
@@ -132,7 +132,7 @@ export const GlassSlider: React.FC<GlassSliderProps> = ({
 
       {/* Translucent Frosted Rail */}
       <div
-        className={`w-full ${railHeightClass} rounded-full bg-white/15 overflow-hidden relative transition-all duration-150`}
+        className={`w-full ${railHeightClass} rounded-full bg-white/15 overflow-hidden relative transition-[height] duration-150`}
       >
         {/* Hover Preview Ghost Fill */}
         {hovering && !dragging && hoverRatio > ratio && (
@@ -158,7 +158,7 @@ export const GlassSlider: React.FC<GlassSliderProps> = ({
       {/* Pearl Thumb (hidden at rest, pops cleanly on hover/drag) */}
       <div
         style={{ left: `${ratio * 100}%` }}
-        className={`pointer-events-none absolute -translate-x-1/2 ${thumbSizeClass} rounded-full bg-white shadow-[0_0_10px_rgba(129,140,248,0.9)] transition-all duration-150 ${
+        className={`pointer-events-none absolute -translate-x-1/2 ${thumbSizeClass} rounded-full bg-white shadow-[0_0_10px_rgba(129,140,248,0.9)] transition-[transform,opacity] duration-150 ${
           dragging
             ? 'scale-110 opacity-100'
             : hovering
