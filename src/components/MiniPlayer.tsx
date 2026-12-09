@@ -12,6 +12,7 @@ import {
 import { formatTime } from '../core/lrc';
 import type { Track } from '../types/music';
 import { CoverArt } from './CoverArt';
+import { GlassSlider } from './GlassSlider';
 
 interface MiniPlayerProps {
   track: Track | null;
@@ -43,7 +44,6 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   onRestoreFull,
 }) => {
   const duration = track?.duration || 0;
-  const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
     <div className="drag-region w-full h-full p-3 flex flex-col justify-between p-surface relative z-20">
@@ -89,14 +89,16 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
       <div className="no-drag space-y-1.5">
         <div className="flex items-center gap-2 text-xs p-muted tabular-nums">
           <span className="w-9">{formatTime(currentTime)}</span>
-          <input
-            type="range"
+          <GlassSlider
+            value={currentTime}
             min={0}
-            max={100}
+            max={duration || 1}
             step={0.1}
-            value={pct}
-            onChange={(e) => onSeek((parseFloat(e.target.value) / 100) * duration)}
-            className="flex-1 h-1.5 h-slider"
+            size="sm"
+            onChange={onSeek}
+            formatTooltip={formatTime}
+            ariaLabel="迷你播放进度"
+            className="flex-1"
           />
           <span className="w-9 text-right">{formatTime(duration)}</span>
         </div>

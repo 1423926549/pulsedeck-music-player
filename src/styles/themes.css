@@ -252,11 +252,6 @@
   cursor: pointer;
 }
 
-input[type='range'].h-slider {
-  accent-color: var(--p-accent);
-  cursor: pointer;
-}
-
 @keyframes sheetSlideUp {
   from {
     opacity: 0;

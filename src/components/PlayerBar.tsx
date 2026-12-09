@@ -15,6 +15,7 @@ import {
 import { formatTime } from '../core/lrc';
 import type { PlayMode, Track } from '../types/music';
 import { CoverArt } from './CoverArt';
+import { GlassSlider } from './GlassSlider';
 
 interface PlayerBarProps {
   track: Track | null;
@@ -60,7 +61,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   onOpenFullPlayer,
 }) => {
   const duration = track?.duration || 0;
-  const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   const modeLabel =
     playMode === 'loop' ? '顺序循环' : playMode === 'shuffle' ? '随机播放' : '单曲循环';
@@ -150,16 +150,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           </button>
         </div>
 
-        <div className="w-full flex items-center gap-2 text-xs p-muted tabular-nums">
+        <div className="w-full flex items-center gap-2.5 text-xs p-muted tabular-nums">
           <span className="w-10 text-right">{formatTime(currentTime)}</span>
-          <input
-            type="range"
+          <GlassSlider
+            value={currentTime}
             min={0}
-            max={100}
+            max={duration || 1}
             step={0.1}
-            value={pct}
-            onChange={(e) => onSeek((parseFloat(e.target.value) / 100) * duration)}
-            className="flex-1 h-1.5 h-slider"
+            size="md"
+            onChange={onSeek}
+            formatTooltip={formatTime}
+            ariaLabel="播放进度"
+            className="flex-1"
           />
           <span className="w-10">{formatTime(duration)}</span>
         </div>
@@ -187,14 +189,16 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             <Volume2 className="w-4 h-4" />
           )}
         </button>
-        <input
-          type="range"
+        <GlassSlider
+          value={muted ? 0 : volume}
           min={0}
           max={1}
           step={0.01}
-          value={muted ? 0 : volume}
-          onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-          className="w-20 h-1.5 h-slider"
+          size="md"
+          onChange={onVolumeChange}
+          formatTooltip={(v) => `${Math.round(v * 100)}%`}
+          ariaLabel="音量"
+          className="w-24"
         />
       </div>
     </footer>
