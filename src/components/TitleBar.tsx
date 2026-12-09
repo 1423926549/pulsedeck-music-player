@@ -69,21 +69,21 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className="px-2.5 py-1 rounded-lg p-accent-bg text-xs font-medium flex items-center gap-1 hover:opacity-90 transition cursor-pointer"
+            className="jelly-btn px-2.5 py-1 rounded-lg p-accent-bg text-xs font-medium flex items-center gap-1 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>导入</span>
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-9 z-50 w-40 rounded-xl border p-border p-surface shadow-2xl p-1 text-xs space-y-0.5">
+            <div className="droplet-pop liquid-surface absolute right-0 top-9 z-50 w-40 rounded-xl border p-border p-surface p-1 text-xs space-y-0.5">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onImportFiles();
                 }}
-                className="w-full px-2.5 py-2 rounded-lg p-hover flex items-center gap-2 cursor-pointer text-left"
+                className="jelly-btn w-full px-2.5 py-2 rounded-lg p-hover flex items-center gap-2 cursor-pointer text-left"
               >
                 <Upload className="w-3.5 h-3.5 p-accent-text" />
                 <span>导入音频文件</span>
@@ -94,7 +94,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
                   setMenuOpen(false);
                   onImportFolder();
                 }}
-                className="w-full px-2.5 py-2 rounded-lg p-hover flex items-center gap-2 cursor-pointer text-left"
+                className="jelly-btn w-full px-2.5 py-2 rounded-lg p-hover flex items-center gap-2 cursor-pointer text-left"
               >
                 <FolderPlus className="w-3.5 h-3.5 p-accent-text" />
                 <span>扫描音乐文件夹</span>
@@ -107,7 +107,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           type="button"
           onClick={onToggleMini}
           title="迷你浮窗 (M)"
-          className="w-7 h-7 rounded-lg p-hover flex items-center justify-center cursor-pointer p-muted hover:text-[var(--p-fg)]"
+          className="jelly-btn w-7 h-7 rounded-lg p-hover flex items-center justify-center cursor-pointer p-muted hover:text-[var(--p-fg)]"
         >
           <PictureInPicture2 className="w-3.5 h-3.5" />
         </button>
@@ -118,7 +118,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           type="button"
           onClick={onMinimize}
           title="最小化"
-          className="w-7 h-7 rounded-lg p-hover flex items-center justify-center cursor-pointer"
+          className="jelly-btn w-7 h-7 rounded-lg p-hover flex items-center justify-center cursor-pointer"
         >
           <Minus className="w-3.5 h-3.5" />
         </button>
@@ -126,7 +126,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           type="button"
           onClick={onMaximizeToggle}
           title={isMaximized ? '还原窗口' : '最大化'}
-          className="w-7 h-7 rounded-lg p-hover flex items-center justify-center cursor-pointer"
+          className="jelly-btn w-7 h-7 rounded-lg p-hover flex items-center justify-center cursor-pointer"
         >
           {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
         </button>
@@ -134,7 +134,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
           type="button"
           onClick={onCloseToTray}
           title="最小化到系统托盘"
-          className="w-7 h-7 rounded-lg hover:bg-rose-500/80 hover:text-white flex items-center justify-center cursor-pointer transition"
+          className="jelly-btn w-7 h-7 rounded-lg hover:bg-rose-500/80 hover:text-white flex items-center justify-center cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>

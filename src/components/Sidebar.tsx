@@ -61,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('all')}
-              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition ${
+              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'all' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -75,7 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('favorites')}
-              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition ${
+              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'favorites' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -89,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('artists')}
-              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition ${
+              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'artists' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('albums')}
-              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition ${
+              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'albums' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -122,14 +122,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => setCreating(true)}
               title="新建歌单"
-              className="p-1 rounded-md p-muted hover:text-[var(--p-accent)] p-hover cursor-pointer transition"
+              className="jelly-btn p-1 rounded-md p-muted hover:text-[var(--p-accent)] p-hover cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {creating && (
-            <div className="mb-2 p-2 rounded-lg border p-border p-surface space-y-1.5">
+            <div className="droplet-pop liquid-surface mb-2 p-2 rounded-lg border p-border p-surface space-y-1.5">
               <input
                 type="text"
                 autoFocus
@@ -171,7 +171,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div
                   key={pl.id}
                   onClick={() => onSelectView('playlist', pl.id)}
-                  className={`group w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition ${
+                  className={`jelly-row group w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                     active ? 'p-active' : 'p-hover'
                   }`}
                 >
@@ -209,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onRescanFolders}
             disabled={isScanning}
             title="刷新本地目录"
-            className="p-1 rounded-md p-hover p-accent-text disabled:opacity-40 cursor-pointer"
+            className="jelly-btn p-1 rounded-md p-hover p-accent-text disabled:opacity-40 cursor-pointer"
           >
             <FolderSync className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
           </button>

@@ -23,7 +23,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xs rounded-2xl border p-border p-surface p-4 space-y-3 shadow-2xl"
+        className="droplet-pop liquid-surface w-full max-w-xs rounded-2xl border p-border p-surface p-4 space-y-3"
       >
         <div className="flex items-center justify-between border-b p-border pb-2">
           <span className="font-semibold text-sm">添加到歌单</span>

@@ -114,11 +114,13 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transition = 'transform 0.08s ease-out';
     el.style.transform = `perspective(900px) rotateX(${(-y * 16).toFixed(1)}deg) rotateY(${(x * 16).toFixed(1)}deg) scale(1.03)`;
   };
 
   const handleTiltLeave = () => {
     if (tiltRef.current) {
+      tiltRef.current.style.transition = '';
       tiltRef.current.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) scale(1)';
     }
   };
@@ -126,6 +128,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   const duration = track?.duration || 0;
   const modeLabel =
     playMode === 'loop' ? '顺序循环' : playMode === 'shuffle' ? '随机播放' : '单曲循环';
+  const viewIndex = fullViewMode === 'lyrics' ? 0 : fullViewMode === 'visualizer' ? 1 : 2;
 
   return (
     <div
@@ -147,15 +150,15 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
         <div
-          className="aurora-orb-a absolute -top-24 -left-16 w-[520px] h-[520px] rounded-full blur-3xl opacity-45"
+          className="aurora-orb-a liquid-blob absolute -top-24 -left-16 w-[520px] h-[520px] blur-3xl opacity-45"
           style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
         />
         <div
-          className="aurora-orb-b absolute -bottom-28 right-8 w-[540px] h-[540px] rounded-full blur-3xl opacity-40"
+          className="aurora-orb-b liquid-blob absolute -bottom-28 right-8 w-[540px] h-[540px] blur-3xl opacity-40"
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
         />
         <div
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full blur-3xl opacity-25"
+          className="liquid-blob absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 blur-3xl opacity-25"
           style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
         />
       </div>
@@ -170,7 +173,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             type="button"
             onClick={onClose}
             title="收起全屏播放页 (Esc / F)"
-            className="no-drag px-3 py-1.5 rounded-xl border p-border p-surface p-hover text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+            className="no-drag jelly-btn liquid-surface px-3 py-1.5 rounded-xl border p-border p-surface p-hover text-xs font-medium flex items-center gap-1.5 cursor-pointer"
           >
             <ChevronDown className="w-4 h-4" />
             <span>收起</span>
@@ -179,8 +182,12 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
         <div className={isOpen && !isOsFullScreen ? 'flex-1 h-8 drag-region' : 'flex-1 h-8 no-drag'} />
 
-        {/* Center View Mode Switcher */}
-        <div className="no-drag flex items-center gap-1 p-1 rounded-xl border p-border p-surface text-xs shrink-0">
+        {/* Center Sliding Liquid Pill Switcher */}
+        <div className="no-drag liquid-surface relative grid grid-cols-3 p-1 rounded-2xl border p-border p-surface text-xs shrink-0 w-52">
+          <div
+            style={{ transform: `translateX(${viewIndex * 100}%)` }}
+            className="liquid-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-xl pointer-events-none"
+          />
           {(
             [
               ['lyrics', '歌词'],
@@ -192,8 +199,8 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
               key={mode}
               type="button"
               onClick={() => onFullViewModeChange(mode)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer ${
-                fullViewMode === mode ? 'p-accent-bg' : 'p-muted p-hover'
+              className={`relative z-10 py-1.5 rounded-xl font-medium transition-colors cursor-pointer ${
+                fullViewMode === mode ? 'text-slate-950 font-semibold' : 'p-muted hover:text-[var(--p-fg)]'
               }`}
             >
               {label}
@@ -209,7 +216,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             type="button"
             onClick={onToggleOsFullScreen}
             title={isOsFullScreen ? '退出系统全屏 (F11)' : '系统真全屏 (F11)'}
-            className="p-2 rounded-xl border p-border p-surface p-hover cursor-pointer"
+            className="jelly-btn liquid-surface p-2 rounded-xl border p-border p-surface p-hover cursor-pointer"
           >
             {isOsFullScreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </button>
@@ -269,7 +276,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             <div className="md:col-span-5 flex flex-col items-center justify-center gap-5 relative">
               <div
                 ref={fullHaloRef}
-                className="pointer-events-none absolute w-80 h-80 rounded-full blur-3xl transition-transform duration-100"
+                className="liquid-blob pointer-events-none absolute w-80 h-80 blur-3xl transition-transform duration-100"
                 style={{
                   background: 'radial-gradient(circle, var(--p-accent), transparent 70%)',
                   opacity: 0.4,
@@ -352,7 +359,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="w-full rounded-2xl border p-border p-surface p-5 space-y-4 shadow-2xl">
+                <div className="droplet-pop liquid-surface w-full rounded-2xl border p-border p-surface p-5 space-y-4">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-sm">全屏实时音频频谱</span>
                     <div className="flex items-center gap-1">
@@ -367,7 +374,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                           key={mode}
                           type="button"
                           onClick={() => onVizModeChange(mode)}
-                          className={`px-2.5 py-1 rounded-lg border p-border text-xs cursor-pointer ${
+                          className={`jelly-btn px-2.5 py-1 rounded-lg border p-border text-xs cursor-pointer ${
                             vizMode === mode ? 'p-accent-bg' : 'p-muted p-hover'
                           }`}
                         >
@@ -390,7 +397,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                             key={key}
                             type="button"
                             onClick={() => onEqPresetSelect(key)}
-                            className={`px-2.5 py-1 rounded-lg border p-border text-xs cursor-pointer transition ${
+                            className={`jelly-btn px-2.5 py-1 rounded-lg border p-border text-xs cursor-pointer ${
                               eqPreset === key ? 'p-accent-bg' : 'p-hover'
                             }`}
                           >
@@ -409,7 +416,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
       {/* Bottom Floating Glass Transport Dock */}
       <footer className="px-6 pb-5 pt-2 shrink-0 relative z-20 flex justify-center">
-        <div className="w-full max-w-3xl rounded-2xl border p-border p-surface px-5 py-3 shadow-2xl space-y-2.5">
+        <div className="liquid-surface w-full max-w-3xl rounded-2xl border p-border p-surface px-5 py-3 space-y-2.5">
           {/* Seekbar */}
           <div className="flex items-center gap-3 text-xs p-muted tabular-nums">
             <span className="w-10 text-right">{formatTime(currentTime)}</span>
@@ -433,7 +440,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
               type="button"
               onClick={onCyclePlayMode}
               title={modeLabel}
-              className="p-2 rounded-full p-hover p-muted cursor-pointer"
+              className="jelly-btn p-2 rounded-full p-hover p-muted cursor-pointer"
             >
               {playMode === 'loop' && <Repeat className="w-4 h-4" />}
               {playMode === 'shuffle' && <Shuffle className="w-4 h-4" />}
@@ -445,16 +452,17 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 type="button"
                 onClick={onPrev}
                 title="上一首"
-                className="p-2 rounded-full p-hover cursor-pointer"
+                className="jelly-btn p-2 rounded-full p-hover cursor-pointer"
               >
                 <SkipBack className="w-5 h-5 fill-current" />
               </button>
 
               <button
+                key={isPlaying ? 'play' : 'pause'}
                 type="button"
                 onClick={onTogglePlay}
                 title="播放 / 暂停 (Space)"
-                className={`w-12 h-12 rounded-full p-accent-bg flex items-center justify-center cursor-pointer shadow-lg hover:opacity-95 transition ${
+                className={`jelly-play jelly-play-bounce w-12 h-12 rounded-full p-accent-bg flex items-center justify-center cursor-pointer ${
                   isPlaying ? 'play-btn-pulsing' : ''
                 }`}
               >
@@ -469,7 +477,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 type="button"
                 onClick={onNext}
                 title="下一首"
-                className="p-2 rounded-full p-hover cursor-pointer"
+                className="jelly-btn p-2 rounded-full p-hover cursor-pointer"
               >
                 <SkipForward className="w-5 h-5 fill-current" />
               </button>
@@ -480,7 +488,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 type="button"
                 onClick={onToggleMute}
                 title="静音"
-                className="p-1.5 rounded-lg p-hover cursor-pointer"
+                className="jelly-btn p-1.5 rounded-lg p-hover cursor-pointer"
               >
                 {muted || volume === 0 ? (
                   <VolumeX className="w-4 h-4 p-muted" />

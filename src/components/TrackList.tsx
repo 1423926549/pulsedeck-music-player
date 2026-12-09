@@ -81,7 +81,7 @@ export const TrackList: React.FC<TrackListProps> = ({
             type="button"
             onClick={() => onSelectArtist(artist)}
             style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
-            className="row-enter text-left rounded-xl border p-border p-surface p-3 p-hover transition cursor-pointer flex items-center gap-3"
+            className="row-enter jelly-row liquid-surface text-left rounded-xl border p-border p-surface p-3 p-hover cursor-pointer flex items-center gap-3"
           >
             <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border p-border">
               <CoverArt track={items[0]} className="w-full h-full" />
@@ -112,7 +112,7 @@ export const TrackList: React.FC<TrackListProps> = ({
             type="button"
             onClick={() => onSelectAlbum(album)}
             style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
-            className="row-enter text-left rounded-xl border p-border p-surface p-3 p-hover transition cursor-pointer space-y-2"
+            className="row-enter jelly-row liquid-surface text-left rounded-xl border p-border p-surface p-3 p-hover cursor-pointer space-y-2"
           >
             <div className="w-full aspect-square rounded-lg overflow-hidden border p-border">
               <CoverArt track={items[0]} className="w-full h-full" />
@@ -198,7 +198,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                   key={t.id}
                   onClick={() => onPlayTrack(t.id, queueIds)}
                   style={{ animationDelay: `${Math.min(idx * 22, 180)}ms` }}
-                  className={`row-enter group flex items-center gap-3 px-2.5 py-2 rounded-xl border transition cursor-pointer ${
+                  className={`row-enter jelly-row group flex items-center gap-3 px-2.5 py-2 rounded-xl border cursor-pointer ${
                     isCur ? 'p-active p-border' : 'border-transparent p-hover'
                   }`}
                 >
@@ -250,7 +250,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onToggleFavorite(t.id);
                       }}
                       title="收藏"
-                      className={`p-1.5 rounded-lg p-hover cursor-pointer transition ${
+                      className={`jelly-btn p-1.5 rounded-lg p-hover cursor-pointer ${
                         t.favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                       }`}
                     >
@@ -268,7 +268,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onOpenAddPlaylist(t.id);
                       }}
                       title="加入歌单"
-                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted transition"
+                      className="jelly-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -280,7 +280,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onRemoveTrack(t.id);
                       }}
                       title="从曲库移除"
-                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover hover:text-rose-400 cursor-pointer p-muted transition"
+                      className="jelly-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover hover:text-rose-400 cursor-pointer p-muted"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

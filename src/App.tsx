@@ -689,15 +689,15 @@ export function App() {
       <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
         <div
           ref={auroraOrb1Ref}
-          className="aurora-orb-a absolute -top-24 -left-20 w-96 h-96 rounded-full blur-3xl opacity-45 transition-opacity duration-150"
+          className="aurora-orb-a liquid-blob absolute -top-24 -left-20 w-96 h-96 blur-3xl opacity-45 transition-opacity duration-150"
           style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
         />
         <div
-          className="aurora-orb-b absolute -bottom-28 right-10 w-[440px] h-[440px] rounded-full blur-3xl opacity-40"
+          className="aurora-orb-b liquid-blob absolute -bottom-28 right-10 w-[440px] h-[440px] blur-3xl opacity-40"
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
         />
         <div
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-25"
+          className="liquid-blob absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 blur-3xl opacity-25"
           style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
         />
       </div>
@@ -915,7 +915,7 @@ export function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl border p-border p-surface shadow-xl text-xs font-medium pointer-events-none">
+        <div className="droplet-pop liquid-surface fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl border p-border p-surface text-xs font-medium pointer-events-none">
           {toast}
         </div>
       )}

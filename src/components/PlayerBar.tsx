@@ -66,14 +66,14 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
     playMode === 'loop' ? '顺序循环' : playMode === 'shuffle' ? '随机播放' : '单曲循环';
 
   return (
-    <footer className="p-surface border-t p-border px-4 py-2.5 flex items-center justify-between gap-4 shrink-0 relative z-20">
+    <footer className="liquid-surface p-surface border-t p-border px-4 py-2.5 flex items-center justify-between gap-4 shrink-0 relative z-20">
       {/* Left: Clickable Cover (opens Fullscreen) + Track info + Heart */}
       <div className="flex items-center gap-3 w-64 min-w-0">
         <div
           ref={barCoverRef}
           onClick={onOpenFullPlayer}
           title="展开全屏播放 (F)"
-          className="group relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border p-border shadow-sm transition-transform duration-100 cursor-pointer"
+          className="jelly-btn group relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border p-border shadow-sm cursor-pointer"
         >
           <CoverArt track={track} className="w-full h-full" />
           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -91,7 +91,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             type="button"
             onClick={() => onToggleFavorite(track.id)}
             title="收藏"
-            className="p-1.5 rounded-lg p-hover cursor-pointer shrink-0"
+            className="jelly-btn p-1.5 rounded-lg p-hover cursor-pointer shrink-0"
           >
             <Heart
               className={`w-4 h-4 ${popFavId === track.id ? 'heart-pop ' : ''}${
@@ -109,7 +109,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             type="button"
             onClick={onCyclePlayMode}
             title={modeLabel}
-            className="p-1.5 rounded-full p-hover p-muted cursor-pointer"
+            className="jelly-btn p-1.5 rounded-full p-hover p-muted cursor-pointer"
           >
             {playMode === 'loop' && <Repeat className="w-3.5 h-3.5" />}
             {playMode === 'shuffle' && <Shuffle className="w-3.5 h-3.5" />}
@@ -120,16 +120,17 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             type="button"
             onClick={onPrev}
             title="上一首"
-            className="p-1.5 rounded-full p-hover cursor-pointer"
+            className="jelly-btn p-1.5 rounded-full p-hover cursor-pointer"
           >
             <SkipBack className="w-4 h-4 fill-current" />
           </button>
 
           <button
+            key={isPlaying ? 'play' : 'pause'}
             type="button"
             onClick={onTogglePlay}
             title="播放 / 暂停 (Space)"
-            className={`w-9 h-9 rounded-full p-accent-bg flex items-center justify-center cursor-pointer shadow hover:opacity-95 transition ${
+            className={`jelly-play jelly-play-bounce w-9 h-9 rounded-full p-accent-bg flex items-center justify-center cursor-pointer ${
               isPlaying ? 'play-btn-pulsing' : ''
             }`}
           >
@@ -144,7 +145,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
             type="button"
             onClick={onNext}
             title="下一首"
-            className="p-1.5 rounded-full p-hover cursor-pointer"
+            className="jelly-btn p-1.5 rounded-full p-hover cursor-pointer"
           >
             <SkipForward className="w-4 h-4 fill-current" />
           </button>
@@ -175,13 +176,13 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           height={22}
           onClick={onQuickEq}
           title="实时频谱与均衡器 (E)"
-          className="shrink-0 rounded border p-border p-content cursor-pointer"
+          className="jelly-btn shrink-0 rounded border p-border p-content cursor-pointer"
         />
         <button
           type="button"
           onClick={onToggleMute}
           title="静音"
-          className="p-1.5 rounded-md p-hover cursor-pointer"
+          className="jelly-btn p-1.5 rounded-md p-hover cursor-pointer"
         >
           {muted || volume === 0 ? (
             <VolumeX className="w-4 h-4 p-muted" />

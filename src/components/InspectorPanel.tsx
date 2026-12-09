@@ -72,25 +72,33 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transition = 'transform 0.08s ease-out';
     el.style.transform = `perspective(700px) rotateX(${(-y * 18).toFixed(1)}deg) rotateY(${(x * 18).toFixed(1)}deg) scale(1.04)`;
   };
 
   const handleTiltLeave = () => {
     if (tiltRef.current) {
+      tiltRef.current.style.transition = '';
       tiltRef.current.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)';
     }
   };
 
+  const tabIndex = tab === 'lyrics' ? 0 : tab === 'eq' ? 1 : 2;
+
   return (
     <aside className="p-sidebar border-l p-border w-80 xl:w-96 shrink-0 flex flex-col min-h-0">
-      {/* Tabs */}
+      {/* Sliding Liquid Tab Bar */}
       <div className="px-3 pt-3 pb-2 border-b p-border shrink-0">
-        <div className="grid grid-cols-3 gap-1 w-full p-1 rounded-lg p-content border p-border text-xs">
+        <div className="relative grid grid-cols-3 w-full p-1 rounded-xl p-content border p-border text-xs">
+          <div
+            style={{ transform: `translateX(${tabIndex * 100}%)` }}
+            className="liquid-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg pointer-events-none"
+          />
           <button
             type="button"
             onClick={() => onTabChange('lyrics')}
-            className={`py-1.5 rounded-md font-medium cursor-pointer transition ${
-              tab === 'lyrics' ? 'p-accent-bg' : 'p-muted p-hover'
+            className={`relative z-10 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${
+              tab === 'lyrics' ? 'text-slate-950 font-semibold' : 'p-muted hover:text-[var(--p-fg)]'
             }`}
           >
             歌词
@@ -98,8 +106,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           <button
             type="button"
             onClick={() => onTabChange('eq')}
-            className={`py-1.5 rounded-md font-medium cursor-pointer transition ${
-              tab === 'eq' ? 'p-accent-bg' : 'p-muted p-hover'
+            className={`relative z-10 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${
+              tab === 'eq' ? 'text-slate-950 font-semibold' : 'p-muted hover:text-[var(--p-fg)]'
             }`}
           >
             音效
@@ -107,8 +115,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           <button
             type="button"
             onClick={() => onTabChange('queue')}
-            className={`py-1.5 rounded-md font-medium cursor-pointer transition ${
-              tab === 'queue' ? 'p-accent-bg' : 'p-muted p-hover'
+            className={`relative z-10 py-1.5 rounded-lg font-medium cursor-pointer transition-colors ${
+              tab === 'queue' ? 'text-slate-950 font-semibold' : 'p-muted hover:text-[var(--p-fg)]'
             }`}
           >
             队列
@@ -118,11 +126,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Tab 1: Stage + Depth-of-Field Synced Lyrics */}
       {tab === 'lyrics' && (
-        <div className="flex-1 flex flex-col min-h-0 p-3 gap-3">
-          <div className="shrink-0 flex items-center gap-3.5 p-3 rounded-xl border p-border p-surface relative overflow-hidden">
+        <div key="tab-lyrics" className="droplet-pop flex-1 flex flex-col min-h-0 p-3 gap-3">
+          <div className="liquid-surface shrink-0 flex items-center gap-3.5 p-3 rounded-xl border p-border p-surface relative overflow-hidden">
             <div
               ref={auroraHaloRef}
-              className="pointer-events-none absolute -left-6 -top-6 w-36 h-36 rounded-full blur-2xl transition-transform duration-100"
+              className="liquid-blob pointer-events-none absolute -left-6 -top-6 w-36 h-36 blur-2xl transition-transform duration-100"
               style={{
                 background: 'radial-gradient(circle, var(--p-accent), transparent 70%)',
                 opacity: 0.45,
@@ -200,8 +208,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Tab 2: Spectrum & 5-Band EQ */}
       {tab === 'eq' && (
-        <div className="flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto nice-scroll">
-          <div className="rounded-xl border p-border p-surface p-3 space-y-2 shrink-0">
+        <div key="tab-eq" className="droplet-pop flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto nice-scroll">
+          <div className="liquid-surface rounded-xl border p-border p-surface p-3 space-y-2 shrink-0">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold">实时音频频谱</span>
               <div className="flex items-center gap-1">
@@ -216,7 +224,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     key={mode}
                     type="button"
                     onClick={() => onVizModeChange(mode)}
-                    className={`px-2 py-1 rounded border p-border text-xs cursor-pointer ${
+                    className={`jelly-btn px-2 py-1 rounded-lg border p-border text-xs cursor-pointer ${
                       vizMode === mode ? 'p-accent-bg' : 'p-muted p-hover'
                     }`}
                   >
@@ -230,7 +238,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border p-border p-surface p-3 space-y-3 flex-1">
+          <div className="liquid-surface rounded-xl border p-border p-surface p-3 space-y-3 flex-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold">5 段均衡器 (EQ)</span>
               <label className="flex items-center gap-1.5 text-xs cursor-pointer">
@@ -250,7 +258,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   key={key}
                   type="button"
                   onClick={() => onEqPresetSelect(key)}
-                  className={`py-1.5 rounded-md border p-border cursor-pointer transition ${
+                  className={`jelly-btn py-1.5 rounded-lg border p-border cursor-pointer ${
                     eqPreset === key ? 'p-accent-bg' : 'p-hover'
                   }`}
                 >
@@ -289,7 +297,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Tab 3: Playback Queue */}
       {tab === 'queue' && (
-        <div className="flex-1 flex flex-col min-h-0 p-3 gap-2">
+        <div key="tab-queue" className="droplet-pop flex-1 flex flex-col min-h-0 p-3 gap-2">
           <div className="flex items-center justify-between text-xs p-muted px-1 shrink-0">
             <span>当前播放队列</span>
             <span>{queueTracks.length} 首</span>
