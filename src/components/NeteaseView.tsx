@@ -69,23 +69,36 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
   const [hotPlaylists, setHotPlaylists] = useState<NeteasePlaylistSummary[]>([]);
   const [dailyTracks, setDailyTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (view === 'netease_discover' && subTab === 'hot' && hotPlaylists.length === 0) {
+      if (typeof window.electronAPI?.neteaseGetRecommendedPlaylists !== 'function') {
+        setErrorMsg('网易云后台服务尚未加载，请完全退出后重启应用');
+        return;
+      }
+      setErrorMsg(null);
       setLoading(true);
       void window.electronAPI
-        ?.neteaseGetRecommendedPlaylists(18)
+        .neteaseGetRecommendedPlaylists(18)
         .then((res) => setHotPlaylists(res ?? []))
+        .catch(() => setErrorMsg('获取热门歌单失败，请检查网络连接'))
         .finally(() => setLoading(false));
     }
   }, [view, subTab, hotPlaylists.length]);
 
   useEffect(() => {
     if (view === 'netease_discover' && subTab === 'daily' && account) {
+      if (typeof window.electronAPI?.neteaseGetDailySongs !== 'function') {
+        setErrorMsg('网易云后台服务尚未加载，请完全退出后重启应用');
+        return;
+      }
+      setErrorMsg(null);
       setLoading(true);
       void window.electronAPI
-        ?.neteaseGetDailySongs()
+        .neteaseGetDailySongs()
         .then((res) => setDailyTracks(res ?? []))
+        .catch(() => setErrorMsg('获取每日推荐失败，请检查网络或重新登录'))
         .finally(() => setLoading(false));
     }
   }, [view, subTab, account]);
@@ -94,10 +107,17 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
     const q = query.trim();
     if (!q) return;
     setSubTab('search');
+    if (typeof window.electronAPI?.neteaseSearchSongs !== 'function') {
+      setErrorMsg('网易云后台服务尚未加载，请完全退出后重启应用');
+      return;
+    }
+    setErrorMsg(null);
     setLoading(true);
     try {
-      const res = await window.electronAPI?.neteaseSearchSongs(q, 35);
+      const res = await window.electronAPI.neteaseSearchSongs(q, 35);
       setSearchTracks(res ?? []);
+    } catch {
+      setErrorMsg('搜索失败，请检查网络或接口设置');
     } finally {
       setLoading(false);
     }
@@ -310,7 +330,10 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
             <button
               key={id}
               type="button"
-              onClick={() => setSubTab(id)}
+              onClick={() => {
+                setErrorMsg(null);
+                setSubTab(id);
+              }}
               className={`relative z-10 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                 subTab === id ? 'text-slate-950 font-semibold' : 'p-muted hover:text-[var(--p-fg)]'
               }`}
@@ -327,6 +350,10 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
           <div className="h-52 flex items-center justify-center gap-2 text-xs p-muted">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>正在加载网易云数据...</span>
+          </div>
+        ) : errorMsg ? (
+          <div className="h-52 flex items-center justify-center text-xs p-muted text-center px-4">
+            {errorMsg}
           </div>
         ) : subTab === 'search' ? (
           renderTrackRows(searchTracks)

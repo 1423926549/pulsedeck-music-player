@@ -28,6 +28,14 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
   const [saving, setSaving] = useState(false);
 
   const pollTimerRef = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  const onLoginSuccessRef = useRef(onLoginSuccess);
+  onCloseRef.current = onClose;
+  onLoginSuccessRef.current = onLoginSuccess;
+
+  const isBridgeReady = () =>
+    typeof window.electronAPI?.neteaseCreateQrLogin === 'function' &&
+    typeof window.electronAPI?.neteaseGetConfig === 'function';
 
   const clearPoll = () => {
     if (pollTimerRef.current !== null) {
@@ -40,10 +48,19 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
     clearPoll();
     setExpired(false);
     setQrimg('');
+    if (!isBridgeReady()) {
+      setStatusText('检测到后台接口未更新，请完全退出并重启应用后登录');
+      setExpired(true);
+      return;
+    }
     setStatusText('正在生成二维码...');
     try {
-      const session = await window.electronAPI?.neteaseCreateQrLogin();
-      if (!session) return;
+      const session = await window.electronAPI?.neteaseCreateQrLogin?.();
+      if (!session) {
+        setStatusText('二维码获取失败，请检查网络或接口设置');
+        setExpired(true);
+        return;
+      }
       setUnikey(session.unikey);
       setQrimg(session.qrimg);
       setStatusText('请使用网易云音乐 App 扫码登录');
@@ -59,12 +76,17 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
       return;
     }
     setTab(initialTab);
-    void window.electronAPI?.neteaseGetConfig().then((cfg) => {
-      if (cfg) {
-        setMode(cfg.mode);
-        setCustomUrl(cfg.customApiBaseUrl);
-      }
-    });
+    if (typeof window.electronAPI?.neteaseGetConfig === 'function') {
+      void window.electronAPI
+        .neteaseGetConfig()
+        .then((cfg) => {
+          if (cfg) {
+            setMode(cfg.mode);
+            setCustomUrl(cfg.customApiBaseUrl);
+          }
+        })
+        .catch(() => null);
+    }
     if (initialTab === 'qr') {
       void startQrFlow();
     }
@@ -78,7 +100,8 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
     }
     pollTimerRef.current = window.setInterval(async () => {
       try {
-        const res = await window.electronAPI?.neteaseCheckQrLogin(unikey);
+        if (typeof window.electronAPI?.neteaseCheckQrLogin !== 'function') return;
+        const res = await window.electronAPI.neteaseCheckQrLogin(unikey);
         if (!res) return;
         if (res.code === 800) {
           setExpired(true);
@@ -91,32 +114,38 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
         } else if (res.code === 803) {
           clearPoll();
           if (res.account) {
-            onLoginSuccess(res.account);
-          } else {
-            const acc = await window.electronAPI?.neteaseGetAccount();
-            if (acc) onLoginSuccess(acc);
+            onLoginSuccessRef.current(res.account);
+          } else if (typeof window.electronAPI?.neteaseGetAccount === 'function') {
+            const acc = await window.electronAPI.neteaseGetAccount().catch(() => null);
+            if (acc) onLoginSuccessRef.current(acc);
           }
-          onClose();
+          onCloseRef.current();
         }
       } catch {
         // ignore transient poll error
       }
     }, 2000);
     return () => clearPoll();
-  }, [open, tab, unikey, expired, onLoginSuccess, onClose]);
+  }, [open, tab, unikey, expired]);
 
   if (!open) return null;
 
   const handleSaveConfig = async () => {
+    if (typeof window.electronAPI?.neteaseSetConfig !== 'function') {
+      onConfigSaved('后台接口未更新，请完全退出并重启应用');
+      return;
+    }
     setSaving(true);
     try {
       const cfg: NeteaseConfig = {
         mode,
         customApiBaseUrl: customUrl.trim(),
       };
-      await window.electronAPI?.neteaseSetConfig(cfg);
+      await window.electronAPI.neteaseSetConfig(cfg);
       onConfigSaved(mode === 'builtin' ? '已切换为内置网易云引擎' : '已保存自定义 API 地址');
       if (tab === 'settings') onClose();
+    } catch {
+      onConfigSaved('保存接口设置失败，请重试');
     } finally {
       setSaving(false);
     }

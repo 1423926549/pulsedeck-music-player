@@ -225,10 +225,10 @@ export function App() {
         await audioEngine.loadTrack(STARTER_DEMO_TRACKS[0], false);
       }
 
-      const acc = await window.electronAPI?.neteaseGetAccount().catch(() => null);
+      const acc = await window.electronAPI?.neteaseGetAccount?.()?.catch(() => null);
       if (!cancelled && acc) {
         setNeteaseAccount(acc);
-        const pls = await window.electronAPI?.neteaseGetUserPlaylists(acc.userId).catch(() => []);
+        const pls = await window.electronAPI?.neteaseGetUserPlaylists?.(acc.userId)?.catch(() => []);
         if (!cancelled && pls) setNeteasePlaylists(pls);
       }
 
@@ -317,7 +317,17 @@ export function App() {
       setCurrentTime(0);
 
       if (target.sourceId === 'netease' && target.neteaseId) {
-        const res = await window.electronAPI?.neteaseResolveTrack(target.neteaseId);
+        if (typeof window.electronAPI?.neteaseResolveTrack !== 'function') {
+          setIsPlaying(false);
+          showToast('网易云服务尚未加载，请完全退出后重启应用');
+          return;
+        }
+        let res: Awaited<ReturnType<NonNullable<typeof window.electronAPI>['neteaseResolveTrack']>> | undefined;
+        try {
+          res = await window.electronAPI.neteaseResolveTrack(target.neteaseId);
+        } catch {
+          res = undefined;
+        }
         if (!res?.audioUrl) {
           setIsPlaying(false);
           showToast('该歌曲需要网易云 VIP 权限或暂无可用音源');
@@ -802,7 +812,12 @@ export function App() {
     setFilterAlbum(null);
     setNeteasePlaylistLoading(true);
     try {
-      const items = await window.electronAPI?.neteaseGetPlaylistTracks(pl.id);
+      if (typeof window.electronAPI?.neteaseGetPlaylistTracks !== 'function') {
+        showToast('网易云服务尚未加载，请完全退出后重启应用');
+        setNeteasePlaylistTracks([]);
+        return;
+      }
+      const items = await window.electronAPI.neteaseGetPlaylistTracks(pl.id).catch(() => []);
       setNeteasePlaylistTracks(items ?? []);
     } finally {
       setNeteasePlaylistLoading(false);
@@ -812,12 +827,12 @@ export function App() {
   const handleNeteaseLoginSuccess = async (acc: NeteaseAccount) => {
     setNeteaseAccount(acc);
     showToast(`欢迎回来，${acc.nickname}`);
-    const pls = await window.electronAPI?.neteaseGetUserPlaylists(acc.userId).catch(() => []);
+    const pls = await window.electronAPI?.neteaseGetUserPlaylists?.(acc.userId)?.catch(() => []);
     if (pls) setNeteasePlaylists(pls);
   };
 
   const handleLogoutNetease = async () => {
-    await window.electronAPI?.neteaseLogout();
+    await window.electronAPI?.neteaseLogout?.()?.catch(() => false);
     setNeteaseAccount(null);
     setNeteasePlaylists([]);
     if (view === 'netease_playlist' && !neteasePlaylistFromDiscover) {
