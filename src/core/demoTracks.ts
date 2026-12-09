@@ -56,8 +56,8 @@ export const STARTER_DEMO_TRACKS: Track[] = [
     synth: { bpm: 112, notes: [196.0, 246.94, 293.66, 392.0, 493.88, 392.0, 293.66, 246.94] },
     lrcText: `[00:00.00]Cyber Pulse 2099 - Kaito Synth
 [00:03.50]Sub-bass ignites across the neon skyline
-[00:09.00]顶部可一键切换「暗黑工作站」皮肤
-[00:15.00]查看双声道 L/R 实时 LED 电平表与柱状频谱
+[00:09.00]点击左下角封面或按 F 键进入沉浸全屏播放
+[00:15.00]切换全屏频谱视觉与 5 段实时均衡器音效
 [00:21.50]Boost 60Hz in EQ for extra low-end energy
 [00:28.00]Arpeggios climbing through the digital rain`,
   },

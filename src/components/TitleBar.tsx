@@ -9,14 +9,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { ThemeId } from '../types/music';
 
 interface TitleBarProps {
-  theme: ThemeId;
   isMaximized: boolean;
   disableDrag?: boolean;
   brandDotRef: React.RefObject<HTMLSpanElement>;
-  onThemeChange: (theme: ThemeId) => void;
   onImportFiles: () => void;
   onImportFolder: () => void;
   onToggleMini: () => void;
@@ -27,11 +24,9 @@ interface TitleBarProps {
 }
 
 export const TitleBar: React.FC<TitleBarProps> = ({
-  theme,
   isMaximized,
   disableDrag = false,
   brandDotRef,
-  onThemeChange,
   onImportFiles,
   onImportFolder,
   onToggleMini,
@@ -46,7 +41,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         disableDrag ? 'no-drag' : 'drag-region'
       } p-sidebar border-b p-border px-3 py-2 flex items-center justify-between gap-2 shrink-0 relative z-20`}
     >
-      {/* Left: Brand & Skin Switcher */}
+      {/* Left: Brand */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 font-semibold text-sm p-title-font shrink-0">
           <span
@@ -55,27 +50,6 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             style={{ backgroundColor: 'var(--p-accent)' }}
           />
           <span>PulseDeck</span>
-        </div>
-
-        <div className="no-drag flex items-center gap-1 p-0.5 rounded-lg border p-border p-content text-xs">
-          <button
-            type="button"
-            onClick={() => onThemeChange('aurora')}
-            className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
-              theme === 'aurora' ? 'p-accent-bg' : 'p-muted p-hover'
-            }`}
-          >
-            流光液态玻璃
-          </button>
-          <button
-            type="button"
-            onClick={() => onThemeChange('daw')}
-            className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
-              theme === 'daw' ? 'p-accent-bg' : 'p-muted p-hover'
-            }`}
-          >
-            暗黑工作站
-          </button>
         </div>
       </div>
 

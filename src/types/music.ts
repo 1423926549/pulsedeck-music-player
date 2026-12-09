@@ -1,4 +1,4 @@
-export type ThemeId = 'aurora' | 'daw';
+export type ThemeId = 'aurora';
 export type PlayMode = 'loop' | 'shuffle' | 'single';
 export type VizMode = 'bars' | 'wave' | 'radial';
 export type InspectorTab = 'lyrics' | 'eq' | 'queue';
@@ -48,7 +48,7 @@ export interface PersistedAppState {
   tracks: Track[];
   playlists: Playlist[];
   folders: string[];
-  theme: ThemeId;
+  theme?: ThemeId;
   volume: number;
   muted: boolean;
   playMode: PlayMode;

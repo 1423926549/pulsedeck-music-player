@@ -1,4 +1,4 @@
-/* Scoped theme tokens: Aurora Liquid Glass (default) & Dark DAW Workstation */
+/* Aurora Liquid Glass theme tokens */
 .theme-aurora {
   --p-bg: #0b0f1c;
   --p-surface: rgba(20, 27, 48, 0.68);
@@ -14,23 +14,6 @@
   --p-hover: rgba(241, 245, 249, 0.08);
   --p-active: rgba(129, 140, 248, 0.22);
   --p-font: "Inter", "Microsoft YaHei UI", system-ui, sans-serif;
-}
-
-.theme-daw {
-  --p-bg: #090c12;
-  --p-surface: #111622;
-  --p-sidebar: #0d111a;
-  --p-content: #161d2c;
-  --p-border: #253047;
-  --p-fg: #e6edf7;
-  --p-muted: #8b9bb4;
-  --p-accent: #22d3ee;
-  --p-accent-2: #34d399;
-  --p-accent-fg: #06141b;
-  --p-glow: rgba(34, 211, 238, 0.22);
-  --p-hover: rgba(230, 237, 247, 0.07);
-  --p-active: rgba(34, 211, 238, 0.16);
-  --p-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .app-shell {
@@ -76,11 +59,6 @@
 .theme-aurora .p-sidebar {
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-}
-
-.theme-daw .stage-backdrop {
-  background-image: radial-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px);
-  background-size: 18px 18px;
 }
 
 /* Electron frameless drag regions */

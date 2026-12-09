@@ -18,7 +18,6 @@ import type {
   Playlist,
   PlayMode,
   SortKey,
-  ThemeId,
   Track,
   VizMode,
 } from './types/music';
@@ -29,7 +28,6 @@ export function App() {
   const [folders, setFolders] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
-  const [theme, setTheme] = useState<ThemeId>('aurora');
   const [view, setView] = useState<LibraryView>('all');
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
   const [filterArtist, setFilterArtist] = useState<string | null>(null);
@@ -71,14 +69,11 @@ export function App() {
   const auroraOrb1Ref = useRef<HTMLDivElement | null>(null);
   const auroraHaloRef = useRef<HTMLDivElement | null>(null);
   const barCoverRef = useRef<HTMLDivElement | null>(null);
-  const vuLeftRef = useRef<HTMLDivElement | null>(null);
-  const vuRightRef = useRef<HTMLDivElement | null>(null);
   const spectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fullSpectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fullHaloRef = useRef<HTMLDivElement | null>(null);
   const miniSpectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const smoothBassRef = useRef(0);
-  const smoothMidRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   const fullCloseTimerRef = useRef<number | null>(null);
 
@@ -184,7 +179,6 @@ export function App() {
         setTracks(saved.tracks);
         setPlaylists(saved.playlists ?? STARTER_PLAYLISTS);
         setFolders(saved.folders ?? []);
-        setTheme(saved.theme ?? 'aurora');
         setVolume(saved.volume ?? 0.75);
         setMuted(Boolean(saved.muted));
         setPlayMode(saved.playMode ?? 'loop');
@@ -238,7 +232,7 @@ export function App() {
         tracks,
         playlists,
         folders,
-        theme,
+        theme: 'aurora',
         volume,
         muted,
         playMode,
@@ -256,7 +250,6 @@ export function App() {
     tracks,
     playlists,
     folders,
-    theme,
     volume,
     muted,
     playMode,
@@ -413,13 +406,12 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [togglePlay, currentTime, isMiniMode, isFullOpen, isOsFullScreen, openFullPlayer, closeFullPlayer]);
 
-  // 60fps Audio-Reactive Loop (Canvases + Aurora Halo + DAW VU Meters)
+  // 60fps Audio-Reactive Loop (Canvases + Aurora Halo)
   useEffect(() => {
     let rafId = 0;
     const drawFrame = () => {
-      const { freq, wave, bass, mid } = audioEngine.sampleVisualizer();
+      const { freq, wave, bass } = audioEngine.sampleVisualizer();
       smoothBassRef.current += (bass - smoothBassRef.current) * 0.22;
-      smoothMidRef.current += (mid - smoothMidRef.current) * 0.22;
       const sb = smoothBassRef.current;
 
       if (brandDotRef.current) {
@@ -428,26 +420,12 @@ export function App() {
       if (barCoverRef.current) {
         barCoverRef.current.style.transform = `scale(${(1 + sb * 0.06).toFixed(3)})`;
       }
-      if (theme === 'aurora') {
-        if (auroraOrb1Ref.current) {
-          auroraOrb1Ref.current.style.opacity = (0.35 + sb * 0.38).toFixed(2);
-        }
-        if (auroraHaloRef.current) {
-          auroraHaloRef.current.style.transform = `scale(${(0.95 + sb * 0.55).toFixed(2)})`;
-          auroraHaloRef.current.style.opacity = (0.3 + sb * 0.55).toFixed(2);
-        }
-      } else if (theme === 'daw') {
-        const lLvl = Math.min(1, sb * 1.45 + (isPlaying ? 0.12 : 0.05));
-        const rLvl = Math.min(1, smoothMidRef.current * 1.65 + (isPlaying ? 0.1 : 0.05));
-        const updateVu = (el: HTMLDivElement | null, lvl: number) => {
-          if (!el) return;
-          const active = Math.round(lvl * 12);
-          for (let i = 0; i < el.children.length; i++) {
-            (el.children[i] as HTMLElement).style.opacity = i < active ? '1' : '0.16';
-          }
-        };
-        updateVu(vuLeftRef.current, lLvl);
-        updateVu(vuRightRef.current, rLvl);
+      if (auroraOrb1Ref.current) {
+        auroraOrb1Ref.current.style.opacity = (0.35 + sb * 0.38).toFixed(2);
+      }
+      if (auroraHaloRef.current) {
+        auroraHaloRef.current.style.transform = `scale(${(0.95 + sb * 0.55).toFixed(2)})`;
+        auroraHaloRef.current.style.opacity = (0.3 + sb * 0.55).toFixed(2);
       }
 
       if (isFullMounted && isFullOpen && fullHaloRef.current) {
@@ -455,8 +433,8 @@ export function App() {
         fullHaloRef.current.style.opacity = (0.28 + sb * 0.52).toFixed(2);
       }
 
-      const accent = theme === 'aurora' ? '#818cf8' : '#22d3ee';
-      const accent2 = theme === 'aurora' ? '#38bdf8' : '#34d399';
+      const accent = '#818cf8';
+      const accent2 = '#38bdf8';
 
       const renderSpectrumCanvas = (
         target: HTMLCanvasElement | null,
@@ -565,7 +543,7 @@ export function App() {
     };
     rafId = window.requestAnimationFrame(drawFrame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [theme, isPlaying, isMiniMode, isFullMounted, isFullOpen, fullViewMode, inspectorTab, vizMode]);
+  }, [isPlaying, isMiniMode, isFullMounted, isFullOpen, fullViewMode, inspectorTab, vizMode]);
 
   const mergeTracks = useCallback((incoming: Track[], autoPlayFirst = false) => {
     if (!incoming.length) return;
@@ -707,28 +685,24 @@ export function App() {
         if (e.currentTarget === e.target) setIsDraggingOver(false);
       }}
       onDrop={handleDrop}
-      className={`app-shell ${
-        theme === 'aurora' ? 'theme-aurora' : 'theme-daw'
-      } w-full h-full flex flex-col relative overflow-hidden border p-border`}
+      className="app-shell theme-aurora w-full h-full flex flex-col relative overflow-hidden border p-border"
     >
       {/* Aurora Gradient Mesh Layer */}
-      {theme === 'aurora' && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-          <div
-            ref={auroraOrb1Ref}
-            className="aurora-orb-a absolute -top-24 -left-20 w-96 h-96 rounded-full blur-3xl opacity-45 transition-opacity duration-150"
-            style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
-          />
-          <div
-            className="aurora-orb-b absolute -bottom-28 right-10 w-[440px] h-[440px] rounded-full blur-3xl opacity-40"
-            style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
-          />
-          <div
-            className="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-25"
-            style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
-          />
-        </div>
-      )}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+        <div
+          ref={auroraOrb1Ref}
+          className="aurora-orb-a absolute -top-24 -left-20 w-96 h-96 rounded-full blur-3xl opacity-45 transition-opacity duration-150"
+          style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
+        />
+        <div
+          className="aurora-orb-b absolute -bottom-28 right-10 w-[440px] h-[440px] rounded-full blur-3xl opacity-40"
+          style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-25"
+          style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
+        />
+      </div>
 
       {isMiniMode ? (
         <MiniPlayer
@@ -753,11 +727,9 @@ export function App() {
             }`}
           >
             <TitleBar
-            theme={theme}
             isMaximized={isMaximized}
             disableDrag={isFullMounted}
             brandDotRef={brandDotRef}
-            onThemeChange={setTheme}
             onImportFiles={() => void handleImportFiles()}
             onImportFolder={() => void handleImportFolder()}
             onToggleMini={() => void window.electronAPI?.setMiniMode(true)}
@@ -830,7 +802,6 @@ export function App() {
             />
 
             <InspectorPanel
-              theme={theme}
               tab={inspectorTab}
               track={currentTrack}
               lrcLines={lrcLines}
@@ -841,8 +812,6 @@ export function App() {
               eqPreset={eqPreset}
               queueTracks={queueTracks}
               auroraHaloRef={auroraHaloRef}
-              vuLeftRef={vuLeftRef}
-              vuRightRef={vuRightRef}
               spectrumCanvasRef={spectrumCanvasRef}
               onTabChange={setInspectorTab}
               onSeek={(sec) => audioEngine.seek(sec)}
@@ -898,7 +867,6 @@ export function App() {
           {isFullMounted && (
             <FullscreenPlayer
               isOpen={isFullOpen}
-              theme={theme}
               track={currentTrack}
               isPlaying={isPlaying}
               currentTime={currentTime}
@@ -916,7 +884,6 @@ export function App() {
               fullSpectrumCanvasRef={fullSpectrumCanvasRef}
               onClose={closeFullPlayer}
               onFullViewModeChange={setFullViewMode}
-              onThemeChange={setTheme}
               onToggleOsFullScreen={() =>
                 void window.electronAPI?.setFullScreen(!isOsFullScreen)
               }

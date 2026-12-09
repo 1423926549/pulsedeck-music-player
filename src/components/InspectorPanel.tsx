@@ -5,14 +5,12 @@ import type {
   EqPresetId,
   InspectorTab,
   LrcLine,
-  ThemeId,
   Track,
   VizMode,
 } from '../types/music';
 import { CoverArt } from './CoverArt';
 
 interface InspectorPanelProps {
-  theme: ThemeId;
   tab: InspectorTab;
   track: Track | null;
   lrcLines: LrcLine[];
@@ -23,8 +21,6 @@ interface InspectorPanelProps {
   eqPreset: EqPresetId;
   queueTracks: Track[];
   auroraHaloRef: React.RefObject<HTMLDivElement>;
-  vuLeftRef: React.RefObject<HTMLDivElement>;
-  vuRightRef: React.RefObject<HTMLDivElement>;
   spectrumCanvasRef: React.RefObject<HTMLCanvasElement>;
   onTabChange: (tab: InspectorTab) => void;
   onSeek: (sec: number) => void;
@@ -39,7 +35,6 @@ interface InspectorPanelProps {
 }
 
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({
-  theme,
   tab,
   track,
   lrcLines,
@@ -50,8 +45,6 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   eqPreset,
   queueTracks,
   auroraHaloRef,
-  vuLeftRef,
-  vuRightRef,
   spectrumCanvasRef,
   onTabChange,
   onSeek,
@@ -126,102 +119,42 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       {/* Tab 1: Stage + Depth-of-Field Synced Lyrics */}
       {tab === 'lyrics' && (
         <div className="flex-1 flex flex-col min-h-0 p-3 gap-3">
-          {theme === 'aurora' ? (
-            <div className="shrink-0 flex items-center gap-3.5 p-3 rounded-xl border p-border p-surface relative overflow-hidden">
-              <div
-                ref={auroraHaloRef}
-                className="pointer-events-none absolute -left-6 -top-6 w-36 h-36 rounded-full blur-2xl transition-transform duration-100"
-                style={{
-                  background: 'radial-gradient(circle, var(--p-accent), transparent 70%)',
-                  opacity: 0.45,
-                }}
-              />
-              <div
-                ref={tiltRef}
-                onMouseMove={handleTiltMove}
-                onMouseLeave={handleTiltLeave}
-                className="tilt-card w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-xl border p-border relative z-10 cursor-pointer"
-              >
-                <CoverArt track={track} className="w-full h-full" />
-                <div className="tilt-sheen absolute inset-0" />
-              </div>
-              <div className="min-w-0 flex-1 relative z-10">
-                <div className="font-bold text-sm truncate p-title-font">
-                  {track?.title ?? '--'}
-                </div>
-                <div className="text-xs p-muted truncate mt-1">{track?.artist ?? '--'}</div>
-                <div className="text-xs p-accent-text truncate mt-1">
-                  {track?.album ?? '本地专辑'}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={onOpenFullPlayer}
-                title="展开沉浸全屏播放页 (F)"
-                className="relative z-10 p-2 rounded-lg border p-border p-content p-hover cursor-pointer shrink-0"
-              >
-                <Maximize2 className="w-4 h-4 p-accent-text" />
-              </button>
+          <div className="shrink-0 flex items-center gap-3.5 p-3 rounded-xl border p-border p-surface relative overflow-hidden">
+            <div
+              ref={auroraHaloRef}
+              className="pointer-events-none absolute -left-6 -top-6 w-36 h-36 rounded-full blur-2xl transition-transform duration-100"
+              style={{
+                background: 'radial-gradient(circle, var(--p-accent), transparent 70%)',
+                opacity: 0.45,
+              }}
+            />
+            <div
+              ref={tiltRef}
+              onMouseMove={handleTiltMove}
+              onMouseLeave={handleTiltLeave}
+              className="tilt-card w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-xl border p-border relative z-10 cursor-pointer"
+            >
+              <CoverArt track={track} className="w-full h-full" />
+              <div className="tilt-sheen absolute inset-0" />
             </div>
-          ) : (
-            <div className="shrink-0 p-3 rounded-xl border p-border p-surface space-y-2.5">
-              <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 border p-border">
-                  <CoverArt track={track} className="w-full h-full" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-sm truncate p-title-font">
-                    {track?.title ?? '--'}
-                  </div>
-                  <div className="text-xs p-muted truncate mt-0.5">{track?.artist ?? '--'}</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={onOpenFullPlayer}
-                  title="展开沉浸全屏播放页 (F)"
-                  className="p-1.5 rounded-lg border p-border p-hover cursor-pointer shrink-0"
-                >
-                  <Maximize2 className="w-3.5 h-3.5 p-accent-text" />
-                </button>
-                <span className="px-2 py-0.5 rounded border p-border text-xs p-accent-text shrink-0">
-                  {track?.sampleRate ? `${Math.round(track.sampleRate / 1000)}kHz` : '24bit'}
-                </span>
+            <div className="min-w-0 flex-1 relative z-10">
+              <div className="font-bold text-sm truncate p-title-font">
+                {track?.title ?? '--'}
               </div>
-
-              <div className="space-y-1.5 pt-1 border-t p-border">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="w-4 font-semibold p-muted">L</span>
-                  <div ref={vuLeftRef} className="flex-1 grid grid-cols-12 gap-1 h-2.5">
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <span
-                        key={i}
-                        className="rounded-sm transition-opacity duration-75"
-                        style={{
-                          opacity: 0.16,
-                          backgroundColor: i < 7 ? '#34d399' : i < 10 ? '#fbbf24' : '#f43f5e',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="w-4 font-semibold p-muted">R</span>
-                  <div ref={vuRightRef} className="flex-1 grid grid-cols-12 gap-1 h-2.5">
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <span
-                        key={i}
-                        className="rounded-sm transition-opacity duration-75"
-                        style={{
-                          opacity: 0.16,
-                          backgroundColor: i < 7 ? '#34d399' : i < 10 ? '#fbbf24' : '#f43f5e',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
+              <div className="text-xs p-muted truncate mt-1">{track?.artist ?? '--'}</div>
+              <div className="text-xs p-accent-text truncate mt-1">
+                {track?.album ?? '本地专辑'}
               </div>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={onOpenFullPlayer}
+              title="展开沉浸全屏播放页 (F)"
+              className="relative z-10 p-2 rounded-lg border p-border p-content p-hover cursor-pointer shrink-0"
+            >
+              <Maximize2 className="w-4 h-4 p-accent-text" />
+            </button>
+          </div>
 
           {/* Synced LRC Lyrics */}
           <div className="flex-1 min-h-0 rounded-xl border p-border p-content flex flex-col overflow-hidden">

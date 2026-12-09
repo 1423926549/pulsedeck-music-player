@@ -2,7 +2,7 @@
   "name": "pulsedeck-music-player",
   "version": "1.0.0",
   "private": true,
-  "description": "PulseDeck — Aurora Liquid Glass & Dark DAW Desktop Music Player",
+  "description": "PulseDeck — Aurora Liquid Glass Desktop Music Player",
   "main": "dist-electron/main.mjs",
   "scripts": {
     "build:electron": "node scripts/build-electron.mjs",

@@ -22,7 +22,6 @@ import type {
   EqPresetId,
   LrcLine,
   PlayMode,
-  ThemeId,
   Track,
   VizMode,
 } from '../types/music';
@@ -32,7 +31,6 @@ export type FullViewMode = 'lyrics' | 'visualizer' | 'cinema';
 
 interface FullscreenPlayerProps {
   isOpen: boolean;
-  theme: ThemeId;
   track: Track | null;
   isPlaying: boolean;
   currentTime: number;
@@ -50,7 +48,6 @@ interface FullscreenPlayerProps {
   fullSpectrumCanvasRef: React.RefObject<HTMLCanvasElement>;
   onClose: () => void;
   onFullViewModeChange: (mode: FullViewMode) => void;
-  onThemeChange: (theme: ThemeId) => void;
   onToggleOsFullScreen: () => void;
   onToggleMini: () => void;
   onTogglePlay: () => void;
@@ -68,7 +65,6 @@ interface FullscreenPlayerProps {
 
 export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   isOpen,
-  theme,
   track,
   isPlaying,
   currentTime,
@@ -86,7 +82,6 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   fullSpectrumCanvasRef,
   onClose,
   onFullViewModeChange,
-  onThemeChange,
   onToggleOsFullScreen,
   onToggleMini,
   onTogglePlay,
@@ -158,24 +153,20 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
         </div>
       )}
 
-      {theme === 'aurora' ? (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-          <div
-            className="aurora-orb-a absolute -top-24 -left-16 w-[520px] h-[520px] rounded-full blur-3xl opacity-45"
-            style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
-          />
-          <div
-            className="aurora-orb-b absolute -bottom-28 right-8 w-[540px] h-[540px] rounded-full blur-3xl opacity-40"
-            style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
-          />
-          <div
-            className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full blur-3xl opacity-25"
-            style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
-          />
-        </div>
-      ) : (
-        <div className="pointer-events-none stage-backdrop absolute inset-0 z-0" />
-      )}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+        <div
+          className="aurora-orb-a absolute -top-24 -left-16 w-[520px] h-[520px] rounded-full blur-3xl opacity-45"
+          style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
+        />
+        <div
+          className="aurora-orb-b absolute -bottom-28 right-8 w-[540px] h-[540px] rounded-full blur-3xl opacity-40"
+          style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full blur-3xl opacity-25"
+          style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
+        />
+      </div>
 
       {/* Scrim for crisp contrast */}
       <div className="pointer-events-none absolute inset-0 z-0 bg-black/35" />
@@ -227,27 +218,6 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
         {/* Right Controls */}
         <div className="no-drag flex items-center gap-1.5 shrink-0">
-          <div className="hidden md:flex items-center gap-1 p-0.5 rounded-lg border p-border p-surface text-xs">
-            <button
-              type="button"
-              onClick={() => onThemeChange('aurora')}
-              className={`px-2 py-1 rounded-md cursor-pointer ${
-                theme === 'aurora' ? 'p-accent-bg' : 'p-muted p-hover'
-              }`}
-            >
-              流光
-            </button>
-            <button
-              type="button"
-              onClick={() => onThemeChange('daw')}
-              className={`px-2 py-1 rounded-md cursor-pointer ${
-                theme === 'daw' ? 'p-accent-bg' : 'p-muted p-hover'
-              }`}
-            >
-              工作站
-            </button>
-          </div>
-
           <button
             type="button"
             onClick={onToggleOsFullScreen}
