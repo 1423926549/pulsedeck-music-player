@@ -3,6 +3,8 @@ import { FullscreenPlayer, type FullViewMode } from './components/FullscreenPlay
 import { InspectorPanel } from './components/InspectorPanel';
 import { MiniPlayer } from './components/MiniPlayer';
 import { PlaylistModal } from './components/Modals';
+import { NeteaseAuthModal } from './components/NeteaseAuthModal';
+import { NeteaseView } from './components/NeteaseView';
 import { PlayerBar } from './components/PlayerBar';
 import { Sidebar } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
@@ -14,6 +16,8 @@ import type {
   EqPresetId,
   InspectorTab,
   LibraryView,
+  NeteaseAccount,
+  NeteasePlaylistSummary,
   PersistedAppState,
   Playlist,
   PlayMode,
@@ -61,6 +65,18 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const [modalPlaylistTrackId, setModalPlaylistTrackId] = useState<string | null>(null);
+  const [ephemeralMap, setEphemeralMap] = useState<Record<string, Track>>({});
+  const [neteaseAccount, setNeteaseAccount] = useState<NeteaseAccount | null>(null);
+  const [neteasePlaylists, setNeteasePlaylists] = useState<NeteasePlaylistSummary[]>([]);
+  const [neteaseAuthModal, setNeteaseAuthModal] = useState<{
+    open: boolean;
+    tab: 'qr' | 'settings';
+  }>({ open: false, tab: 'qr' });
+  const [activeNeteasePlaylist, setActiveNeteasePlaylist] =
+    useState<NeteasePlaylistSummary | null>(null);
+  const [neteasePlaylistTracks, setNeteasePlaylistTracks] = useState<Track[]>([]);
+  const [neteasePlaylistLoading, setNeteasePlaylistLoading] = useState(false);
+  const [neteasePlaylistFromDiscover, setNeteasePlaylistFromDiscover] = useState(false);
 
   // Refs for 60fps animations without React re-render overhead
   const brandDotRef = useRef<HTMLSpanElement | null>(null);
@@ -113,9 +129,24 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
 
+  const trackLookup = useMemo(() => {
+    const map = new Map<string, Track>();
+    for (const t of Object.values(ephemeralMap)) map.set(t.id, t);
+    for (const t of tracks) {
+      const eph = map.get(t.id);
+      map.set(t.id, eph ? { ...t, audioUrl: eph.audioUrl ?? t.audioUrl, lrcText: eph.lrcText ?? t.lrcText } : t);
+    }
+    return map;
+  }, [ephemeralMap, tracks]);
+
+  const favoriteIds = useMemo(
+    () => new Set(tracks.filter((t) => t.favorite).map((t) => t.id)),
+    [tracks]
+  );
+
   const currentTrack = useMemo(
-    () => tracks.find((t) => t.id === currentTrackId) ?? tracks[0] ?? null,
-    [tracks, currentTrackId]
+    () => (currentTrackId ? trackLookup.get(currentTrackId) : undefined) ?? tracks[0] ?? null,
+    [trackLookup, tracks, currentTrackId]
   );
 
   const lrcLines = useMemo(() => parseLrc(currentTrack?.lrcText), [currentTrack?.lrcText]);
@@ -163,9 +194,8 @@ export function App() {
   }, [tracks, view, activePlaylistId, playlists, filterArtist, filterAlbum, search, sort]);
 
   const queueTracks = useMemo(() => {
-    const map = new Map(tracks.map((t) => [t.id, t]));
-    return queueIds.map((id) => map.get(id)).filter((x): x is Track => Boolean(x));
-  }, [tracks, queueIds]);
+    return queueIds.map((id) => trackLookup.get(id)).filter((x): x is Track => Boolean(x));
+  }, [trackLookup, queueIds]);
 
   // Hydrate persisted state from Electron on mount
   useEffect(() => {
@@ -188,10 +218,20 @@ export function App() {
         setCurrentTrackId(initialId);
         setQueueIds(saved.tracks.map((t) => t.id));
         const target = saved.tracks.find((t) => t.id === initialId) ?? saved.tracks[0];
-        if (target) await audioEngine.loadTrack(target, false);
+        if (target && target.sourceId !== 'netease') {
+          await audioEngine.loadTrack(target, false);
+        }
       } else {
         await audioEngine.loadTrack(STARTER_DEMO_TRACKS[0], false);
       }
+
+      const acc = await window.electronAPI?.neteaseGetAccount().catch(() => null);
+      if (!cancelled && acc) {
+        setNeteaseAccount(acc);
+        const pls = await window.electronAPI?.neteaseGetUserPlaylists(acc.userId).catch(() => []);
+        if (!cancelled && pls) setNeteasePlaylists(pls);
+      }
+
       const max = await window.electronAPI?.isMaximized();
       if (!cancelled && typeof max === 'boolean') setIsMaximized(max);
       const fs = await window.electronAPI?.isFullScreen();
@@ -227,7 +267,9 @@ export function App() {
     const timer = window.setTimeout(() => {
       const payload: PersistedAppState = {
         version: 1,
-        tracks,
+        tracks: tracks.map((t) =>
+          t.sourceId === 'netease' ? { ...t, audioUrl: undefined } : t
+        ),
         playlists,
         folders,
         theme: 'aurora',
@@ -258,17 +300,69 @@ export function App() {
     currentTrackId,
   ]);
 
-  const playTrackById = useCallback(
-    async (trackId: string, nextQueue?: string[]) => {
-      const target = tracks.find((t) => t.id === trackId);
-      if (!target) return;
-      if (nextQueue) setQueueIds(nextQueue);
+  const playTrack = useCallback(
+    async (target: Track, nextQueueTracks?: Track[]) => {
+      if (nextQueueTracks) {
+        setEphemeralMap((prev) => {
+          const next = { ...prev };
+          for (const item of nextQueueTracks) next[item.id] = item;
+          return next;
+        });
+        setQueueIds(nextQueueTracks.map((t) => t.id));
+      } else {
+        setEphemeralMap((prev) => ({ ...prev, [target.id]: target }));
+      }
+
       setCurrentTrackId(target.id);
       setCurrentTime(0);
+
+      if (target.sourceId === 'netease' && target.neteaseId) {
+        const res = await window.electronAPI?.neteaseResolveTrack(target.neteaseId);
+        if (!res?.audioUrl) {
+          setIsPlaying(false);
+          showToast('该歌曲需要网易云 VIP 权限或暂无可用音源');
+          return;
+        }
+        if (res.isTrial) {
+          showToast('当前为试听片段（登录对应权益账号可听完整版）');
+        }
+        const resolved: Track = {
+          ...target,
+          audioUrl: res.audioUrl,
+          lrcText: res.lrcText || target.lrcText,
+          isTrial: res.isTrial,
+          format: res.format || target.format,
+          bitrate: res.bitrate ?? target.bitrate,
+        };
+        setEphemeralMap((prev) => ({ ...prev, [resolved.id]: resolved }));
+        setTracks((prev) =>
+          prev.map((t) =>
+            t.id === resolved.id
+              ? { ...t, lrcText: resolved.lrcText, format: resolved.format, bitrate: resolved.bitrate }
+              : t
+          )
+        );
+        setIsPlaying(true);
+        await audioEngine.loadTrack(resolved, true);
+        return;
+      }
+
       setIsPlaying(true);
       await audioEngine.loadTrack(target, true);
     },
-    [tracks]
+    [showToast]
+  );
+
+  const playTrackById = useCallback(
+    async (trackId: string, nextQueue?: string[]) => {
+      const target = trackLookup.get(trackId);
+      if (!target) return;
+      if (nextQueue) {
+        setQueueIds(nextQueue);
+      }
+      await playTrack(target);
+    },
+    [trackLookup, playTrack]
   );
 
   const stepTrack = useCallback(
@@ -293,11 +387,13 @@ export function App() {
     if (isPlaying) {
       audioEngine.pause();
       setIsPlaying(false);
+    } else if (currentTrack.sourceId === 'netease' && !currentTrack.audioUrl) {
+      await playTrack(currentTrack);
     } else {
       await audioEngine.play();
       setIsPlaying(true);
     }
-  }, [currentTrack, isPlaying]);
+  }, [currentTrack, isPlaying, playTrack]);
 
   // Wire audioEngine callbacks
   useEffect(() => {
@@ -640,12 +736,19 @@ export function App() {
     showToast(`已导入歌词「${res.name}」`);
   };
 
-  const handleToggleFavorite = (trackId: string) => {
-    setPopFavId(trackId);
+  const handleToggleFavorite = (trackOrId: string | Track) => {
+    const id = typeof trackOrId === 'string' ? trackOrId : trackOrId.id;
+    const obj = typeof trackOrId === 'string' ? trackLookup.get(id) : trackOrId;
+    setPopFavId(id);
     window.setTimeout(() => setPopFavId(null), 400);
-    setTracks((prev) =>
-      prev.map((t) => (t.id === trackId ? { ...t, favorite: !t.favorite } : t))
-    );
+    setTracks((prev) => {
+      const exists = prev.some((t) => t.id === id);
+      if (exists) {
+        return prev.map((t) => (t.id === id ? { ...t, favorite: !t.favorite } : t));
+      }
+      if (!obj) return prev;
+      return [{ ...obj, favorite: true, audioUrl: undefined }, ...prev];
+    });
   };
 
   const handleRemoveTrack = (trackId: string) => {
@@ -658,6 +761,14 @@ export function App() {
   };
 
   const handleAddToPlaylist = (playlistId: string, trackId: string) => {
+    const candidate = trackLookup.get(trackId);
+    if (candidate) {
+      setTracks((prev) =>
+        prev.some((t) => t.id === trackId)
+          ? prev
+          : [{ ...candidate, audioUrl: undefined }, ...prev]
+      );
+    }
     setPlaylists((prev) =>
       prev.map((pl) =>
         pl.id === playlistId && !pl.trackIds.includes(trackId)
@@ -669,8 +780,54 @@ export function App() {
     showToast('已添加到歌单');
   };
 
+  const handleOpenAddPlaylistTrack = (track: Track) => {
+    setEphemeralMap((prev) => ({ ...prev, [track.id]: track }));
+    setModalPlaylistTrackId(track.id);
+  };
+
+  const handleAppendToQueue = (track: Track) => {
+    setEphemeralMap((prev) => ({ ...prev, [track.id]: track }));
+    setQueueIds((prev) => (prev.includes(track.id) ? prev : [...prev, track.id]));
+    showToast(`已将「${track.title}」加入播放队列`);
+  };
+
+  const handleOpenNeteasePlaylist = async (
+    pl: NeteasePlaylistSummary,
+    fromDiscover = false
+  ) => {
+    setActiveNeteasePlaylist(pl);
+    setNeteasePlaylistFromDiscover(fromDiscover);
+    setView('netease_playlist');
+    setFilterArtist(null);
+    setFilterAlbum(null);
+    setNeteasePlaylistLoading(true);
+    try {
+      const items = await window.electronAPI?.neteaseGetPlaylistTracks(pl.id);
+      setNeteasePlaylistTracks(items ?? []);
+    } finally {
+      setNeteasePlaylistLoading(false);
+    }
+  };
+
+  const handleNeteaseLoginSuccess = async (acc: NeteaseAccount) => {
+    setNeteaseAccount(acc);
+    showToast(`欢迎回来，${acc.nickname}`);
+    const pls = await window.electronAPI?.neteaseGetUserPlaylists(acc.userId).catch(() => []);
+    if (pls) setNeteasePlaylists(pls);
+  };
+
+  const handleLogoutNetease = async () => {
+    await window.electronAPI?.neteaseLogout();
+    setNeteaseAccount(null);
+    setNeteasePlaylists([]);
+    if (view === 'netease_playlist' && !neteasePlaylistFromDiscover) {
+      setView('netease_discover');
+    }
+    showToast('已退出网易云登录');
+  };
+
   const modalTrack = modalPlaylistTrackId
-    ? tracks.find((t) => t.id === modalPlaylistTrackId) ?? null
+    ? trackLookup.get(modalPlaylistTrackId) ?? null
     : null;
 
   return (
@@ -745,12 +902,16 @@ export function App() {
               playlists={playlists}
               folders={folders}
               isScanning={isScanning}
+              neteaseAccount={neteaseAccount}
+              neteasePlaylists={neteasePlaylists}
+              activeNeteasePlaylistId={activeNeteasePlaylist?.id ?? null}
               onSelectView={(nextView, plId) => {
                 setView(nextView);
                 setActivePlaylistId(plId ?? null);
                 setFilterArtist(null);
                 setFilterAlbum(null);
               }}
+              onSelectNeteasePlaylist={(pl) => void handleOpenNeteasePlaylist(pl, false)}
               onCreatePlaylist={(name) => {
                 setPlaylists((prev) => [
                   ...prev,
@@ -767,35 +928,60 @@ export function App() {
                 showToast('歌单已删除');
               }}
               onRescanFolders={() => void handleRescanFolders()}
+              onOpenNeteaseAuth={(tab = 'qr') => setNeteaseAuthModal({ open: true, tab })}
+              onLogoutNetease={() => void handleLogoutNetease()}
             />
 
-            <TrackList
-              view={view}
-              allTracks={tracks}
-              visibleTracks={visibleTracks}
-              playlists={playlists}
-              activePlaylistId={activePlaylistId}
-              filterArtist={filterArtist}
-              filterAlbum={filterAlbum}
-              search={search}
-              sort={sort}
-              currentTrackId={currentTrack?.id ?? null}
-              isPlaying={isPlaying}
-              isDraggingOver={isDraggingOver}
-              popFavId={popFavId}
-              onSearchChange={setSearch}
-              onSortChange={setSort}
-              onBackFilter={() => {
-                setFilterArtist(null);
-                setFilterAlbum(null);
-              }}
-              onSelectArtist={setFilterArtist}
-              onSelectAlbum={setFilterAlbum}
-              onPlayTrack={(id, q) => void playTrackById(id, q)}
-              onToggleFavorite={handleToggleFavorite}
-              onOpenAddPlaylist={setModalPlaylistTrackId}
-              onRemoveTrack={handleRemoveTrack}
-            />
+            {view === 'netease_discover' || view === 'netease_playlist' ? (
+              <NeteaseView
+                view={view}
+                account={neteaseAccount}
+                activePlaylist={activeNeteasePlaylist}
+                playlistTracks={neteasePlaylistTracks}
+                playlistLoading={neteasePlaylistLoading}
+                favoriteIds={favoriteIds}
+                currentTrackId={currentTrack?.id ?? null}
+                isPlaying={isPlaying}
+                popFavId={popFavId}
+                onOpenPlaylist={(pl, fromDiscover) =>
+                  void handleOpenNeteasePlaylist(pl, fromDiscover)
+                }
+                onBackFromPlaylist={() => setView('netease_discover')}
+                onPlayTrack={(track, queue) => void playTrack(track, queue)}
+                onToggleFavorite={(track) => handleToggleFavorite(track)}
+                onOpenAddPlaylist={handleOpenAddPlaylistTrack}
+                onAppendToQueue={handleAppendToQueue}
+                onOpenAuth={() => setNeteaseAuthModal({ open: true, tab: 'qr' })}
+              />
+            ) : (
+              <TrackList
+                view={view}
+                allTracks={tracks}
+                visibleTracks={visibleTracks}
+                playlists={playlists}
+                activePlaylistId={activePlaylistId}
+                filterArtist={filterArtist}
+                filterAlbum={filterAlbum}
+                search={search}
+                sort={sort}
+                currentTrackId={currentTrack?.id ?? null}
+                isPlaying={isPlaying}
+                isDraggingOver={isDraggingOver}
+                popFavId={popFavId}
+                onSearchChange={setSearch}
+                onSortChange={setSort}
+                onBackFilter={() => {
+                  setFilterArtist(null);
+                  setFilterAlbum(null);
+                }}
+                onSelectArtist={setFilterArtist}
+                onSelectAlbum={setFilterAlbum}
+                onPlayTrack={(id, q) => void playTrackById(id, q)}
+                onToggleFavorite={handleToggleFavorite}
+                onOpenAddPlaylist={setModalPlaylistTrackId}
+                onRemoveTrack={handleRemoveTrack}
+              />
+            )}
 
             <InspectorPanel
               tab={inspectorTab}
@@ -910,6 +1096,13 @@ export function App() {
             playlists={playlists}
             onAdd={handleAddToPlaylist}
             onClose={() => setModalPlaylistTrackId(null)}
+          />
+          <NeteaseAuthModal
+            open={neteaseAuthModal.open}
+            initialTab={neteaseAuthModal.tab}
+            onClose={() => setNeteaseAuthModal((s) => ({ ...s, open: false }))}
+            onLoginSuccess={(acc) => void handleNeteaseLoginSuccess(acc)}
+            onConfigSaved={showToast}
           />
         </>
       )}

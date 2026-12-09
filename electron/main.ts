@@ -19,6 +19,20 @@ import {
   scanFiles,
   scanFolderRecursive,
 } from './library.js';
+import {
+  checkQrLogin,
+  createQrLogin,
+  getDailyRecommendSongs,
+  getNeteaseAccount,
+  getNeteaseConfig,
+  getPlaylistTracks,
+  getRecommendedPlaylists,
+  getUserPlaylists,
+  logoutNetease,
+  resolveNeteaseTrack,
+  searchNeteaseSongs,
+  setNeteaseConfig,
+} from './netease.js';
 import { registerMediaScheme, setupMediaProtocol } from './protocol.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -443,6 +457,28 @@ function setupIpc(): void {
     const content = await fs.promises.readFile(res.filePaths[0], 'utf8').catch(() => null);
     return content ? { name: path.basename(res.filePaths[0]), content } : null;
   });
+
+  // NetEase Cloud Music IPC
+  ipcMain.handle('netease:getConfig', () => getNeteaseConfig());
+  ipcMain.handle('netease:setConfig', (_e, cfg) => setNeteaseConfig(cfg));
+  ipcMain.handle('netease:getAccount', () => getNeteaseAccount());
+  ipcMain.handle('netease:createQrLogin', () => createQrLogin());
+  ipcMain.handle('netease:checkQrLogin', (_e, unikey: string) => checkQrLogin(unikey));
+  ipcMain.handle('netease:logout', () => logoutNetease());
+  ipcMain.handle('netease:searchSongs', (_e, keywords: string, limit?: number) =>
+    searchNeteaseSongs(keywords, limit)
+  );
+  ipcMain.handle('netease:getRecommendedPlaylists', (_e, limit?: number) =>
+    getRecommendedPlaylists(limit)
+  );
+  ipcMain.handle('netease:getDailySongs', () => getDailyRecommendSongs());
+  ipcMain.handle('netease:getUserPlaylists', (_e, uid: number) => getUserPlaylists(uid));
+  ipcMain.handle('netease:getPlaylistTracks', (_e, playlistId: number) =>
+    getPlaylistTracks(playlistId)
+  );
+  ipcMain.handle('netease:resolveTrack', (_e, neteaseId: number) =>
+    resolveNeteaseTrack(neteaseId)
+  );
 }
 
 app.whenReady().then(() => {

@@ -37,10 +37,79 @@ export function toMediaUrl(filePath: string): string {
   return `media://local?path=${encodeURIComponent(path.resolve(filePath))}`;
 }
 
+export function toProxyMediaUrl(remoteUrl: string): string {
+  return `media://proxy?url=${encodeURIComponent(remoteUrl)}`;
+}
+
+function isAllowedNeteaseHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return host.endsWith('.126.net') || host.endsWith('.163.com') || host === 'music.163.com';
+}
+
+async function handleProxyRequest(request: Request, reqUrl: URL): Promise<Response> {
+  const rawUrl = reqUrl.searchParams.get('url');
+  if (!rawUrl) {
+    return new Response('Missing url', { status: 400 });
+  }
+
+  let target: URL;
+  try {
+    target = new URL(rawUrl);
+  } catch {
+    return new Response('Invalid url', { status: 400 });
+  }
+
+  if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+    return new Response('Forbidden protocol', { status: 403 });
+  }
+
+  if (!isAllowedNeteaseHost(target.hostname)) {
+    return new Response('Forbidden proxy host', { status: 403 });
+  }
+
+  const upstreamHeaders: Record<string, string> = {
+    'User-Agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+    Referer: 'https://music.163.com/',
+  };
+
+  const rangeHeader = request.headers.get('range');
+  if (rangeHeader) {
+    upstreamHeaders.Range = rangeHeader;
+  }
+
+  const upstreamRes = await fetch(target.toString(), {
+    headers: upstreamHeaders,
+  });
+
+  const respHeaders: Record<string, string> = {
+    'Content-Type': upstreamRes.headers.get('content-type') || 'audio/mpeg',
+    'Accept-Ranges': upstreamRes.headers.get('accept-ranges') || 'bytes',
+    'Access-Control-Allow-Origin': '*',
+    'Cache-Control': 'public, max-age=600',
+  };
+
+  const contentLength = upstreamRes.headers.get('content-length');
+  if (contentLength) respHeaders['Content-Length'] = contentLength;
+
+  const contentRange = upstreamRes.headers.get('content-range');
+  if (contentRange) respHeaders['Content-Range'] = contentRange;
+
+  return new Response(upstreamRes.body, {
+    status: upstreamRes.status,
+    headers: respHeaders,
+  });
+}
+
 export function setupMediaProtocol(): void {
   protocol.handle('media', async (request) => {
     try {
       const reqUrl = new URL(request.url);
+
+      if (reqUrl.hostname === 'proxy') {
+        return await handleProxyRequest(request, reqUrl);
+      }
+
       if (reqUrl.hostname !== 'local') {
         return new Response('Forbidden host', { status: 403 });
       }

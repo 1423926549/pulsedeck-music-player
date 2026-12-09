@@ -2,7 +2,14 @@ export type ThemeId = 'aurora';
 export type PlayMode = 'loop' | 'shuffle' | 'single';
 export type VizMode = 'bars' | 'wave' | 'radial';
 export type InspectorTab = 'lyrics' | 'eq' | 'queue';
-export type LibraryView = 'all' | 'favorites' | 'artists' | 'albums' | 'playlist';
+export type LibraryView =
+  | 'all'
+  | 'favorites'
+  | 'artists'
+  | 'albums'
+  | 'playlist'
+  | 'netease_discover'
+  | 'netease_playlist';
 export type SortKey = 'default' | 'title' | 'artist' | 'duration';
 export type EqPresetId = 'flat' | 'pop' | 'rock' | 'bass' | 'vocal' | 'electronic' | 'custom';
 
@@ -33,6 +40,9 @@ export interface Track {
   favorite?: boolean;
   sourceId: 'local' | 'demo' | 'netease' | 'qq';
   isDemo?: boolean;
+  neteaseId?: number;
+  isVip?: boolean;
+  isTrial?: boolean;
   synth?: SynthSpec;
   addedAt: number;
 }
@@ -41,6 +51,46 @@ export interface Playlist {
   id: string;
   name: string;
   trackIds: string[];
+}
+
+export interface NeteaseConfig {
+  mode: 'builtin' | 'custom';
+  customApiBaseUrl: string;
+}
+
+export interface NeteaseAccount {
+  userId: number;
+  nickname: string;
+  avatarUrl: string;
+  vipType: number;
+}
+
+export interface NeteasePlaylistSummary {
+  id: number;
+  name: string;
+  coverUrl: string;
+  trackCount: number;
+  playCount: number;
+  creatorName?: string;
+}
+
+export interface NeteaseQrSession {
+  unikey: string;
+  qrimg: string;
+}
+
+export interface NeteaseQrStatus {
+  code: number; // 800 expired, 801 waiting, 802 confirming, 803 logged in
+  message: string;
+  account?: NeteaseAccount | null;
+}
+
+export interface ResolvedNeteaseTrack {
+  audioUrl: string | null;
+  lrcText?: string;
+  isTrial: boolean;
+  format: string;
+  bitrate?: number;
 }
 
 export interface PersistedAppState {

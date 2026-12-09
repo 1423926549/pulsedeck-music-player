@@ -1,4 +1,13 @@
-import type { PersistedAppState, Track } from './music';
+import type {
+  NeteaseAccount,
+  NeteaseConfig,
+  NeteasePlaylistSummary,
+  NeteaseQrSession,
+  NeteaseQrStatus,
+  PersistedAppState,
+  ResolvedNeteaseTrack,
+  Track,
+} from './music';
 
 export interface ElectronAPI {
   minimizeWindow: () => Promise<void>;
@@ -22,6 +31,19 @@ export interface ElectronAPI {
   }>;
   pickLrcFile: () => Promise<{ name: string; content: string } | null>;
   getPathForFile: (file: File) => string;
+
+  neteaseGetConfig: () => Promise<NeteaseConfig>;
+  neteaseSetConfig: (cfg: NeteaseConfig) => Promise<NeteaseConfig>;
+  neteaseGetAccount: () => Promise<NeteaseAccount | null>;
+  neteaseCreateQrLogin: () => Promise<NeteaseQrSession>;
+  neteaseCheckQrLogin: (unikey: string) => Promise<NeteaseQrStatus>;
+  neteaseLogout: () => Promise<boolean>;
+  neteaseSearchSongs: (keywords: string, limit?: number) => Promise<Track[]>;
+  neteaseGetRecommendedPlaylists: (limit?: number) => Promise<NeteasePlaylistSummary[]>;
+  neteaseGetDailySongs: () => Promise<Track[]>;
+  neteaseGetUserPlaylists: (uid: number) => Promise<NeteasePlaylistSummary[]>;
+  neteaseGetPlaylistTracks: (playlistId: number) => Promise<Track[]>;
+  neteaseResolveTrack: (neteaseId: number) => Promise<ResolvedNeteaseTrack>;
 
   onPlayerCommand: (callback: (command: string) => void) => () => void;
   onWindowStateChange: (

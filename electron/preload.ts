@@ -19,7 +19,6 @@ const electronAPI = {
   rescanFolders: (folders: string[]) => ipcRenderer.invoke('library:rescanFolders', folders),
   scanFilesByPath: (paths: string[]) => ipcRenderer.invoke('library:scanFilesByPath', paths),
   pickLrcFile: () => ipcRenderer.invoke('library:pickLrcFile'),
-
   getPathForFile: (file: File): string => {
     try {
       return webUtils.getPathForFile(file);
@@ -27,6 +26,24 @@ const electronAPI = {
       return (file as unknown as { path?: string }).path ?? '';
     }
   },
+
+  neteaseGetConfig: () => ipcRenderer.invoke('netease:getConfig'),
+  neteaseSetConfig: (cfg: { mode: 'builtin' | 'custom'; customApiBaseUrl: string }) =>
+    ipcRenderer.invoke('netease:setConfig', cfg),
+  neteaseGetAccount: () => ipcRenderer.invoke('netease:getAccount'),
+  neteaseCreateQrLogin: () => ipcRenderer.invoke('netease:createQrLogin'),
+  neteaseCheckQrLogin: (unikey: string) => ipcRenderer.invoke('netease:checkQrLogin', unikey),
+  neteaseLogout: () => ipcRenderer.invoke('netease:logout'),
+  neteaseSearchSongs: (keywords: string, limit?: number) =>
+    ipcRenderer.invoke('netease:searchSongs', keywords, limit),
+  neteaseGetRecommendedPlaylists: (limit?: number) =>
+    ipcRenderer.invoke('netease:getRecommendedPlaylists', limit),
+  neteaseGetDailySongs: () => ipcRenderer.invoke('netease:getDailySongs'),
+  neteaseGetUserPlaylists: (uid: number) => ipcRenderer.invoke('netease:getUserPlaylists', uid),
+  neteaseGetPlaylistTracks: (playlistId: number) =>
+    ipcRenderer.invoke('netease:getPlaylistTracks', playlistId),
+  neteaseResolveTrack: (neteaseId: number) =>
+    ipcRenderer.invoke('netease:resolveTrack', neteaseId),
 
   onPlayerCommand: (callback: (command: string) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, command: string) => callback(command);

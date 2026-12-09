@@ -13,6 +13,7 @@
     "start": "npm.cmd run build && electron ."
   },
   "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "^4.42.0",
     "lucide-react": "^0.468.0",
     "music-metadata": "^10.6.4",
     "react": "^18.3.1",
