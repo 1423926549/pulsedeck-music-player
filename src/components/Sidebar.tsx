@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Cloud,
   Disc,
   FolderSync,
   Heart,
@@ -24,7 +23,6 @@ interface SidebarProps {
   onCreatePlaylist: (name: string) => void;
   onDeletePlaylist: (id: string) => void;
   onRescanFolders: () => void;
-  onOpenSourcesModal: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -39,7 +37,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCreatePlaylist,
   onDeletePlaylist,
   onRescanFolders,
-  onOpenSourcesModal,
 }) => {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
@@ -53,7 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside className="p-sidebar border-r p-border w-56 shrink-0 flex flex-col justify-between p-3 gap-4 overflow-y-auto nice-scroll">
+    <aside className="p-sidebar border-r p-border w-52 shrink-0 flex flex-col justify-between p-3 gap-4 overflow-y-auto nice-scroll">
       <div className="space-y-5">
         {/* Library */}
         <div>
@@ -72,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Music className="w-4 h-4" />
                 全部歌曲
               </span>
-              <span className="px-1.5 py-0.5 rounded-full text-xs border p-border">{totalCount}</span>
+              <span className="text-xs p-muted tabular-nums">{totalCount}</span>
             </button>
 
             <button
@@ -86,9 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Heart className="w-4 h-4" />
                 我喜欢
               </span>
-              <span className="px-1.5 py-0.5 rounded-full text-xs border p-border">
-                {favoriteCount}
-              </span>
+              <span className="text-xs p-muted tabular-nums">{favoriteCount}</span>
             </button>
 
             <button
@@ -122,14 +117,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Playlists */}
         <div>
           <div className="px-2 mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold p-muted uppercase tracking-wider">自建歌单</span>
+            <span className="text-xs font-semibold p-muted uppercase tracking-wider">歌单</span>
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="text-xs p-accent-text hover:underline cursor-pointer font-medium flex items-center gap-0.5"
+              title="新建歌单"
+              className="p-1 rounded-md p-muted hover:text-[var(--p-accent)] p-hover cursor-pointer transition"
             >
               <Plus className="w-3.5 h-3.5" />
-              新建
             </button>
           </div>
 
@@ -185,7 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span className="truncate">{pl.name}</span>
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-xs p-muted">{pl.trackIds.length}</span>
+                    <span className="text-xs p-muted tabular-nums">{pl.trackIds.length}</span>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -205,46 +200,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Bottom Cards: Scanned Folders + Online Adapter Slot */}
-      <div className="space-y-2">
-        <div className="rounded-xl border p-border p-surface p-2.5 text-xs space-y-1.5">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">本地扫描目录</span>
-            <button
-              type="button"
-              onClick={onRescanFolders}
-              disabled={!folders.length || isScanning}
-              className="p-accent-text hover:underline disabled:opacity-40 cursor-pointer flex items-center gap-1"
-            >
-              <FolderSync className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
-              <span>{isScanning ? '扫描中' : '刷新'}</span>
-            </button>
-          </div>
-          {folders.length === 0 ? (
-            <p className="p-muted leading-relaxed">支持点击顶部「扫描文件夹」或直接拖拽音乐文件到右侧列表。</p>
-          ) : (
-            <div className="space-y-1 max-h-16 overflow-y-auto nice-scroll">
-              {folders.map((f) => (
-                <div key={f} className="p-muted truncate" title={f}>
-                  • {f.split(/[\\/]/).pop() || f}
-                </div>
-              ))}
-            </div>
-          )}
+      {/* Compact Scanned Folders Status (Only shown when folders exist) */}
+      {folders.length > 0 && (
+        <div className="px-2 pt-2 border-t p-border flex items-center justify-between text-xs p-muted">
+          <span className="truncate">本地目录 ({folders.length})</span>
+          <button
+            type="button"
+            onClick={onRescanFolders}
+            disabled={isScanning}
+            title="刷新本地目录"
+            className="p-1 rounded-md p-hover p-accent-text disabled:opacity-40 cursor-pointer"
+          >
+            <FolderSync className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenSourcesModal}
-          className="w-full rounded-xl border p-border p-surface p-2.5 text-xs flex items-center justify-between p-hover cursor-pointer transition"
-        >
-          <span className="flex items-center gap-1.5 font-medium">
-            <Cloud className="w-3.5 h-3.5 p-accent-text" />
-            音源扩展架构
-          </span>
-          <span className="p-accent-text">查看</span>
-        </button>
-      </div>
+      )}
     </aside>
   );
 };

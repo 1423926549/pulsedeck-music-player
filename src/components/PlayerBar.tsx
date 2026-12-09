@@ -34,7 +34,6 @@ interface PlayerBarProps {
   onToggleMute: () => void;
   onToggleFavorite: (trackId: string) => void;
   onCyclePlayMode: () => void;
-  onQuickLyrics: () => void;
   onQuickEq: () => void;
   onOpenFullPlayer: () => void;
 }
@@ -57,7 +56,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   onToggleMute,
   onToggleFavorite,
   onCyclePlayMode,
-  onQuickLyrics,
   onQuickEq,
   onOpenFullPlayer,
 }) => {
@@ -68,13 +66,13 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
     playMode === 'loop' ? '顺序循环' : playMode === 'shuffle' ? '随机播放' : '单曲循环';
 
   return (
-    <footer className="p-surface border-t p-border px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 relative z-20">
-      {/* Left: Track info */}
+    <footer className="p-surface border-t p-border px-4 py-2.5 flex items-center justify-between gap-4 shrink-0 relative z-20">
+      {/* Left: Clickable Cover (opens Fullscreen) + Track info + Heart */}
       <div className="flex items-center gap-3 w-64 min-w-0">
         <div
           ref={barCoverRef}
           onClick={onOpenFullPlayer}
-          title="展开全屏播放页 (F)"
+          title="展开全屏播放 (F)"
           className="group relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border p-border shadow-sm transition-transform duration-100 cursor-pointer"
         >
           <CoverArt track={track} className="w-full h-full" />
@@ -83,15 +81,8 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm font-semibold truncate p-title-font">
-              {track?.title ?? '未选择歌曲'}
-            </span>
-            {track && (
-              <span className="px-1.5 py-0.5 rounded border p-border text-xs p-muted shrink-0">
-                {track.format}
-              </span>
-            )}
+          <div className="text-sm font-semibold truncate p-title-font">
+            {track?.title ?? '未选择歌曲'}
           </div>
           <div className="text-xs p-muted truncate">{track?.artist ?? '--'}</div>
         </div>
@@ -99,7 +90,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           <button
             type="button"
             onClick={() => onToggleFavorite(track.id)}
-            title="收藏 / 取消收藏"
+            title="收藏"
             className="p-1.5 rounded-lg p-hover cursor-pointer shrink-0"
           >
             <Heart
@@ -111,19 +102,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
         )}
       </div>
 
-      {/* Center: Transport + Progress */}
+      {/* Center: Minimal Transport + Progress */}
       <div className="flex-1 max-w-xl flex flex-col items-center gap-1">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onCyclePlayMode}
             title={modeLabel}
-            className="px-2 py-1 rounded-md p-hover text-xs p-muted cursor-pointer flex items-center gap-1"
+            className="p-1.5 rounded-full p-hover p-muted cursor-pointer"
           >
             {playMode === 'loop' && <Repeat className="w-3.5 h-3.5" />}
             {playMode === 'shuffle' && <Shuffle className="w-3.5 h-3.5" />}
             {playMode === 'single' && <Repeat1 className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">{modeLabel}</span>
           </button>
 
           <button
@@ -158,15 +148,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           >
             <SkipForward className="w-4 h-4 fill-current" />
           </button>
-
-          <button
-            type="button"
-            onClick={onQuickLyrics}
-            title="查看歌词 (L)"
-            className="px-2 py-1 rounded-md p-hover text-xs p-muted cursor-pointer"
-          >
-            词
-          </button>
         </div>
 
         <div className="w-full flex items-center gap-2 text-xs p-muted tabular-nums">
@@ -184,33 +165,16 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
         </div>
       </div>
 
-      {/* Right: Always-visible Mini Spectrum + EQ + Volume */}
-      <div className="flex items-center justify-end gap-2 w-64 shrink-0">
+      {/* Right: Live Mini Spectrum (clickable -> EQ) + Volume */}
+      <div className="flex items-center justify-end gap-2.5 w-52 shrink-0">
         <canvas
           ref={miniSpectrumCanvasRef}
           width={58}
           height={22}
           onClick={onQuickEq}
-          title="实时小频谱（点击打开 EQ）"
+          title="实时频谱与均衡器 (E)"
           className="shrink-0 rounded border p-border p-content cursor-pointer"
         />
-        <button
-          type="button"
-          onClick={onOpenFullPlayer}
-          title="展开全屏播放页 (F)"
-          className="px-2 py-1 rounded-md border p-border p-hover text-xs cursor-pointer flex items-center gap-1"
-        >
-          <Maximize2 className="w-3.5 h-3.5" />
-          <span className="hidden xl:inline">全屏</span>
-        </button>
-        <button
-          type="button"
-          onClick={onQuickEq}
-          title="打开频谱与均衡器 (E)"
-          className="px-2 py-1 rounded-md border p-border p-hover text-xs cursor-pointer"
-        >
-          EQ
-        </button>
         <button
           type="button"
           onClick={onToggleMute}
@@ -232,9 +196,6 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
           className="w-20 h-1.5 h-slider"
         />
-        <span className="text-xs p-muted w-8 text-right tabular-nums">
-          {muted ? 0 : Math.round(volume * 100)}%
-        </span>
       </div>
     </footer>
   );

@@ -93,7 +93,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               tab === 'lyrics' ? 'p-accent-bg' : 'p-muted p-hover'
             }`}
           >
-            LRC 歌词
+            歌词
           </button>
           <button
             type="button"
@@ -102,7 +102,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               tab === 'eq' ? 'p-accent-bg' : 'p-muted p-hover'
             }`}
           >
-            频谱 / EQ
+            音效
           </button>
           <button
             type="button"
@@ -111,7 +111,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               tab === 'queue' ? 'p-accent-bg' : 'p-muted p-hover'
             }`}
           >
-            播放队列
+            队列
           </button>
         </div>
       </div>
@@ -130,12 +130,17 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             />
             <div
               ref={tiltRef}
+              onClick={onOpenFullPlayer}
               onMouseMove={handleTiltMove}
               onMouseLeave={handleTiltLeave}
-              className="tilt-card w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-xl border p-border relative z-10 cursor-pointer"
+              title="展开全屏播放 (F)"
+              className="group tilt-card w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-xl border p-border relative z-10 cursor-pointer"
             >
               <CoverArt track={track} className="w-full h-full" />
               <div className="tilt-sheen absolute inset-0" />
+              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Maximize2 className="w-5 h-5 text-white" />
+              </div>
             </div>
             <div className="min-w-0 flex-1 relative z-10">
               <div className="font-bold text-sm truncate p-title-font">
@@ -146,27 +151,19 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 {track?.album ?? '本地专辑'}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onOpenFullPlayer}
-              title="展开沉浸全屏播放页 (F)"
-              className="relative z-10 p-2 rounded-lg border p-border p-content p-hover cursor-pointer shrink-0"
-            >
-              <Maximize2 className="w-4 h-4 p-accent-text" />
-            </button>
           </div>
 
           {/* Synced LRC Lyrics */}
           <div className="flex-1 min-h-0 rounded-xl border p-border p-content flex flex-col overflow-hidden">
             <div className="px-3 py-2 border-b p-border flex items-center justify-between text-xs p-muted shrink-0">
-              <span>景深同步歌词（点击跳转）</span>
+              <span>同步歌词</span>
               <button
                 type="button"
                 onClick={onImportLrcForCurrent}
                 className="p-accent-text hover:underline cursor-pointer flex items-center gap-1"
               >
                 <FileText className="w-3.5 h-3.5" />
-                导入 LRC
+                导入
               </button>
             </div>
             <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar lyrics-fade-mask px-3 py-8 space-y-3.5 text-center">

@@ -6,7 +6,6 @@ import {
   Maximize,
   Minimize,
   Pause,
-  PictureInPicture2,
   Play,
   Repeat,
   Repeat1,
@@ -49,7 +48,6 @@ interface FullscreenPlayerProps {
   onClose: () => void;
   onFullViewModeChange: (mode: FullViewMode) => void;
   onToggleOsFullScreen: () => void;
-  onToggleMini: () => void;
   onTogglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -83,7 +81,6 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   onClose,
   onFullViewModeChange,
   onToggleOsFullScreen,
-  onToggleMini,
   onTogglePlay,
   onPrev,
   onNext,
@@ -129,11 +126,6 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   const modeLabel =
     playMode === 'loop' ? '顺序循环' : playMode === 'shuffle' ? '随机播放' : '单曲循环';
-
-  const specParts: string[] = [];
-  if (track?.format) specParts.push(track.format);
-  if (track?.sampleRate) specParts.push(`${(track.sampleRate / 1000).toFixed(1)}kHz`);
-  if (track?.bitrate) specParts.push(`${track.bitrate}kbps`);
 
   return (
     <div
@@ -183,11 +175,6 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             <ChevronDown className="w-4 h-4" />
             <span>收起</span>
           </button>
-          {specParts.length > 0 && (
-            <span className="hidden sm:inline-block px-2.5 py-1 rounded-lg border p-border p-surface text-xs p-muted font-mono">
-              {specParts.join(' · ')}
-            </span>
-          )}
         </div>
 
         <div className={isOpen && !isOsFullScreen ? 'flex-1 h-8 drag-region' : 'flex-1 h-8 no-drag'} />
@@ -196,9 +183,9 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
         <div className="no-drag flex items-center gap-1 p-1 rounded-xl border p-border p-surface text-xs shrink-0">
           {(
             [
-              ['lyrics', '歌词沉浸'],
-              ['visualizer', '频谱视觉'],
-              ['cinema', '纯净大词'],
+              ['lyrics', '歌词'],
+              ['visualizer', '频谱'],
+              ['cinema', '纯净'],
             ] as const
           ).map(([mode, label]) => (
             <button
@@ -216,25 +203,15 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
 
         <div className={isOpen && !isOsFullScreen ? 'flex-1 h-8 drag-region' : 'flex-1 h-8 no-drag'} />
 
-        {/* Right Controls */}
+        {/* Right Controls: OS Fullscreen icon only */}
         <div className="no-drag flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onToggleOsFullScreen}
             title={isOsFullScreen ? '退出系统全屏 (F11)' : '系统真全屏 (F11)'}
-            className="px-2.5 py-1.5 rounded-xl border p-border p-surface p-hover text-xs flex items-center gap-1.5 cursor-pointer"
-          >
-            {isOsFullScreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{isOsFullScreen ? '退出全屏' : '系统全屏'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleMini}
-            title="迷你悬浮窗 (M)"
             className="p-2 rounded-xl border p-border p-surface p-hover cursor-pointer"
           >
-            <PictureInPicture2 className="w-4 h-4" />
+            {isOsFullScreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </button>
         </div>
       </header>
@@ -309,37 +286,29 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 <div className="tilt-sheen absolute inset-0" />
               </div>
 
-              <div className="w-full max-w-xs text-center space-y-1.5 relative z-10">
-                <h2 className="text-xl lg:text-2xl font-bold truncate p-title-font">
-                  {track?.title ?? '未选择歌曲'}
-                </h2>
-                <p className="text-sm p-muted truncate">
-                  {track?.artist ?? '--'} · {track?.album ?? '本地专辑'}
-                </p>
-                <div className="pt-2 flex items-center justify-center gap-2">
+              <div className="w-full max-w-xs text-center space-y-1 relative z-10">
+                <div className="flex items-center justify-center gap-2">
+                  <h2 className="text-xl lg:text-2xl font-bold truncate p-title-font">
+                    {track?.title ?? '未选择歌曲'}
+                  </h2>
                   {track && (
                     <button
                       type="button"
                       onClick={() => onToggleFavorite(track.id)}
-                      className="px-3 py-1.5 rounded-xl border p-border p-surface p-hover text-xs flex items-center gap-1.5 cursor-pointer"
+                      title="收藏"
+                      className="p-1.5 rounded-lg p-hover cursor-pointer shrink-0"
                     >
                       <Heart
                         className={`w-4 h-4 ${popFavId === track.id ? 'heart-pop ' : ''}${
                           track.favorite ? 'text-rose-500 fill-rose-500' : 'p-muted'
                         }`}
                       />
-                      <span>{track.favorite ? '已喜欢' : '喜欢'}</span>
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={onImportLrcForCurrent}
-                    className="px-3 py-1.5 rounded-xl border p-border p-surface p-hover text-xs flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <FileText className="w-4 h-4 p-accent-text" />
-                    <span>导入 LRC</span>
-                  </button>
                 </div>
+                <p className="text-sm p-muted truncate">
+                  {track?.artist ?? '--'} · {track?.album ?? '本地专辑'}
+                </p>
               </div>
             </div>
 
@@ -349,7 +318,15 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 <div className="h-full max-h-[520px] overflow-y-auto overflow-x-hidden no-scrollbar lyrics-fade-mask pl-4 pr-8 py-24 space-y-5 text-left">
                   {lrcLines.length === 0 ? (
                     <div className="py-24 text-center space-y-3">
-                      <div className="text-sm p-muted">暂无同步歌词，可点击左侧「导入 LRC」</div>
+                      <div className="text-sm p-muted">暂无同步歌词</div>
+                      <button
+                        type="button"
+                        onClick={onImportLrcForCurrent}
+                        className="px-3.5 py-2 rounded-xl border p-border p-surface p-accent-text text-xs cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <FileText className="w-4 h-4" />
+                        导入 LRC 歌词
+                      </button>
                     </div>
                   ) : (
                     lrcLines.map((line, idx) => {
@@ -453,12 +430,12 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             <button
               type="button"
               onClick={onCyclePlayMode}
-              className="px-2.5 py-1.5 rounded-lg p-hover text-xs p-muted cursor-pointer flex items-center gap-1.5 w-28"
+              title={modeLabel}
+              className="p-2 rounded-full p-hover p-muted cursor-pointer"
             >
-              {playMode === 'loop' && <Repeat className="w-3.5 h-3.5" />}
-              {playMode === 'shuffle' && <Shuffle className="w-3.5 h-3.5" />}
-              {playMode === 'single' && <Repeat1 className="w-3.5 h-3.5" />}
-              <span>{modeLabel}</span>
+              {playMode === 'loop' && <Repeat className="w-4 h-4" />}
+              {playMode === 'shuffle' && <Shuffle className="w-4 h-4" />}
+              {playMode === 'single' && <Repeat1 className="w-4 h-4" />}
             </button>
 
             <div className="flex items-center gap-4">

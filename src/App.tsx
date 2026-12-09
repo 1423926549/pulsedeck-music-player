@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FullscreenPlayer, type FullViewMode } from './components/FullscreenPlayer';
 import { InspectorPanel } from './components/InspectorPanel';
 import { MiniPlayer } from './components/MiniPlayer';
-import { PlaylistModal, ShortcutsModal, SourcesModal } from './components/Modals';
+import { PlaylistModal } from './components/Modals';
 import { PlayerBar } from './components/PlayerBar';
 import { Sidebar } from './components/Sidebar';
 import { TitleBar } from './components/TitleBar';
@@ -61,8 +61,6 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const [modalPlaylistTrackId, setModalPlaylistTrackId] = useState<string | null>(null);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [sourcesOpen, setSourcesOpen] = useState(false);
 
   // Refs for 60fps animations without React re-render overhead
   const brandDotRef = useRef<HTMLSpanElement | null>(null);
@@ -733,7 +731,6 @@ export function App() {
             onImportFiles={() => void handleImportFiles()}
             onImportFolder={() => void handleImportFolder()}
             onToggleMini={() => void window.electronAPI?.setMiniMode(true)}
-            onOpenShortcuts={() => setShortcutsOpen(true)}
             onMinimize={() => void window.electronAPI?.minimizeWindow()}
             onMaximizeToggle={() => void window.electronAPI?.toggleMaximizeWindow()}
             onCloseToTray={() => void window.electronAPI?.closeToTray()}
@@ -770,7 +767,6 @@ export function App() {
                 showToast('歌单已删除');
               }}
               onRescanFolders={() => void handleRescanFolders()}
-              onOpenSourcesModal={() => setSourcesOpen(true)}
             />
 
             <TrackList
@@ -858,7 +854,6 @@ export function App() {
               const order: PlayMode[] = ['loop', 'shuffle', 'single'];
               setPlayMode((m) => order[(order.indexOf(m) + 1) % order.length]);
             }}
-            onQuickLyrics={() => setInspectorTab('lyrics')}
             onQuickEq={() => setInspectorTab('eq')}
             onOpenFullPlayer={openFullPlayer}
           />
@@ -887,11 +882,6 @@ export function App() {
               onToggleOsFullScreen={() =>
                 void window.electronAPI?.setFullScreen(!isOsFullScreen)
               }
-              onToggleMini={() => {
-                setIsFullOpen(false);
-                setIsFullMounted(false);
-                void window.electronAPI?.setMiniMode(true);
-              }}
               onTogglePlay={() => void togglePlay()}
               onPrev={() => stepTrack(-1)}
               onNext={() => stepTrack(1)}
@@ -921,8 +911,6 @@ export function App() {
             onAdd={handleAddToPlaylist}
             onClose={() => setModalPlaylistTrackId(null)}
           />
-          <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-          <SourcesModal open={sourcesOpen} onClose={() => setSourcesOpen(false)} />
         </>
       )}
 

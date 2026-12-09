@@ -250,7 +250,9 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onToggleFavorite(t.id);
                       }}
                       title="收藏"
-                      className="p-1.5 rounded-lg p-hover cursor-pointer"
+                      className={`p-1.5 rounded-lg p-hover cursor-pointer transition ${
+                        t.favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      }`}
                     >
                       <Heart
                         className={`w-4 h-4 ${popFavId === t.id ? 'heart-pop ' : ''}${
@@ -266,7 +268,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onOpenAddPlaylist(t.id);
                       }}
                       title="加入歌单"
-                      className="p-1.5 rounded-lg p-hover cursor-pointer p-muted"
+                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted transition"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
