@@ -54,7 +54,8 @@ export function App() {
   const [isMiniMode, setIsMiniMode] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [isOsFullScreen, setIsOsFullScreen] = useState(false);
-  const [isFullPlayer, setIsFullPlayer] = useState(false);
+  const [isFullMounted, setIsFullMounted] = useState(false);
+  const [isFullOpen, setIsFullOpen] = useState(false);
   const [fullViewMode, setFullViewMode] = useState<FullViewMode>('lyrics');
   const [isScanning, setIsScanning] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
@@ -79,6 +80,39 @@ export function App() {
   const smoothBassRef = useRef(0);
   const smoothMidRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
+  const fullCloseTimerRef = useRef<number | null>(null);
+
+  const openFullPlayer = useCallback(() => {
+    if (fullCloseTimerRef.current !== null) {
+      window.clearTimeout(fullCloseTimerRef.current);
+      fullCloseTimerRef.current = null;
+    }
+    setIsFullMounted(true);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setIsFullOpen(true);
+      });
+    });
+  }, []);
+
+  const closeFullPlayer = useCallback(() => {
+    setIsFullOpen(false);
+    if (fullCloseTimerRef.current !== null) {
+      window.clearTimeout(fullCloseTimerRef.current);
+    }
+    fullCloseTimerRef.current = window.setTimeout(() => {
+      setIsFullMounted(false);
+      fullCloseTimerRef.current = null;
+    }, 420);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (fullCloseTimerRef.current !== null) {
+        window.clearTimeout(fullCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -315,7 +349,10 @@ export function App() {
       setIsMaximized(st.isMaximized);
       setIsMiniMode(st.isMiniMode);
       if (typeof st.isFullScreen === 'boolean') setIsOsFullScreen(st.isFullScreen);
-      if (st.isMiniMode) setIsFullPlayer(false);
+      if (st.isMiniMode) {
+        setIsFullOpen(false);
+        setIsFullMounted(false);
+      }
     });
     return () => {
       unsubCmd?.();
@@ -353,15 +390,16 @@ export function App() {
         void window.electronAPI?.setMiniMode(!isMiniMode);
       } else if (e.key === 'f' || e.key === 'F') {
         if (isMiniMode) void window.electronAPI?.setMiniMode(false);
-        setIsFullPlayer((v) => !v);
+        if (isFullOpen) closeFullPlayer();
+        else openFullPlayer();
       } else if (e.key === 'F11') {
         e.preventDefault();
         void window.electronAPI?.setFullScreen(!isOsFullScreen);
       } else if (e.key === 'Escape') {
         if (isOsFullScreen) {
           void window.electronAPI?.setFullScreen(false);
-        } else if (isFullPlayer) {
-          setIsFullPlayer(false);
+        } else if (isFullOpen) {
+          closeFullPlayer();
         }
       } else if (e.key === 'l' || e.key === 'L') {
         if (isMiniMode) void window.electronAPI?.setMiniMode(false);
@@ -373,7 +411,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [togglePlay, currentTime, isMiniMode, isFullPlayer, isOsFullScreen]);
+  }, [togglePlay, currentTime, isMiniMode, isFullOpen, isOsFullScreen, openFullPlayer, closeFullPlayer]);
 
   // 60fps Audio-Reactive Loop (Canvases + Aurora Halo + DAW VU Meters)
   useEffect(() => {
@@ -412,7 +450,7 @@ export function App() {
         updateVu(vuRightRef.current, rLvl);
       }
 
-      if (isFullPlayer && fullHaloRef.current) {
+      if (isFullMounted && isFullOpen && fullHaloRef.current) {
         fullHaloRef.current.style.transform = `scale(${(0.96 + sb * 0.55).toFixed(2)})`;
         fullHaloRef.current.style.opacity = (0.28 + sb * 0.52).toFixed(2);
       }
@@ -495,7 +533,7 @@ export function App() {
 
       // Mini bottom-bar spectrum
       const mini = miniSpectrumCanvasRef.current;
-      if (mini && !isMiniMode && !isFullPlayer) {
+      if (mini && !isMiniMode && !isFullOpen) {
         const ctx = mini.getContext('2d');
         if (ctx) {
           const w = mini.width;
@@ -515,11 +553,11 @@ export function App() {
         }
       }
 
-      if (inspectorTab === 'eq' && !isMiniMode && !isFullPlayer) {
+      if (inspectorTab === 'eq' && !isMiniMode && !isFullOpen) {
         renderSpectrumCanvas(spectrumCanvasRef.current, 36);
       }
 
-      if (isFullPlayer && fullViewMode === 'visualizer' && !isMiniMode) {
+      if (isFullMounted && isFullOpen && fullViewMode === 'visualizer' && !isMiniMode) {
         renderSpectrumCanvas(fullSpectrumCanvasRef.current, 56);
       }
 
@@ -527,7 +565,7 @@ export function App() {
     };
     rafId = window.requestAnimationFrame(drawFrame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [theme, isPlaying, isMiniMode, isFullPlayer, fullViewMode, inspectorTab, vizMode]);
+  }, [theme, isPlaying, isMiniMode, isFullMounted, isFullOpen, fullViewMode, inspectorTab, vizMode]);
 
   const mergeTracks = useCallback((incoming: Track[], autoPlayFirst = false) => {
     if (!incoming.length) return;
@@ -711,12 +749,13 @@ export function App() {
         <>
           <div
             className={`flex-1 flex flex-col min-h-0 relative z-10 main-shell-recede ${
-              isFullPlayer ? 'receded' : ''
+              isFullOpen ? 'receded' : ''
             }`}
           >
             <TitleBar
             theme={theme}
             isMaximized={isMaximized}
+            disableDrag={isFullMounted}
             brandDotRef={brandDotRef}
             onThemeChange={setTheme}
             onImportFiles={() => void handleImportFiles()}
@@ -822,7 +861,7 @@ export function App() {
               onRemoveFromQueue={(id) =>
                 setQueueIds((prev) => prev.filter((item) => item !== id))
               }
-              onOpenFullPlayer={() => setIsFullPlayer(true)}
+              onOpenFullPlayer={openFullPlayer}
             />
           </div>
 
@@ -850,15 +889,16 @@ export function App() {
               const order: PlayMode[] = ['loop', 'shuffle', 'single'];
               setPlayMode((m) => order[(order.indexOf(m) + 1) % order.length]);
             }}
-              onQuickLyrics={() => setInspectorTab('lyrics')}
-              onQuickEq={() => setInspectorTab('eq')}
-              onOpenFullPlayer={() => setIsFullPlayer(true)}
-            />
+            onQuickLyrics={() => setInspectorTab('lyrics')}
+            onQuickEq={() => setInspectorTab('eq')}
+            onOpenFullPlayer={openFullPlayer}
+          />
           </div>
 
-          <FullscreenPlayer
-            isOpen={isFullPlayer}
-            theme={theme}
+          {isFullMounted && (
+            <FullscreenPlayer
+              isOpen={isFullOpen}
+              theme={theme}
               track={currentTrack}
               isPlaying={isPlaying}
               currentTime={currentTime}
@@ -874,14 +914,15 @@ export function App() {
               fullViewMode={fullViewMode}
               fullHaloRef={fullHaloRef}
               fullSpectrumCanvasRef={fullSpectrumCanvasRef}
-              onClose={() => setIsFullPlayer(false)}
+              onClose={closeFullPlayer}
               onFullViewModeChange={setFullViewMode}
               onThemeChange={setTheme}
               onToggleOsFullScreen={() =>
                 void window.electronAPI?.setFullScreen(!isOsFullScreen)
               }
               onToggleMini={() => {
-                setIsFullPlayer(false);
+                setIsFullOpen(false);
+                setIsFullMounted(false);
                 void window.electronAPI?.setMiniMode(true);
               }}
               onTogglePlay={() => void togglePlay()}
@@ -903,8 +944,9 @@ export function App() {
                 setEqPreset(preset);
                 setEqGains([...EQ_PRESETS[preset].gains]);
               }}
-            onImportLrcForCurrent={() => void handleImportLrcForCurrent()}
-          />
+              onImportLrcForCurrent={() => void handleImportLrcForCurrent()}
+            />
+          )}
 
           <PlaylistModal
             track={modalTrack}

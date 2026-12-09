@@ -180,14 +180,14 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
       {/* Scrim for crisp contrast */}
       <div className="pointer-events-none absolute inset-0 z-0 bg-black/35" />
 
-      {/* Top Draggable Bar */}
-      <header className="drag-region px-5 py-3.5 flex items-center justify-between gap-3 shrink-0 relative z-20">
-        <div className="no-drag flex items-center gap-2.5">
+      {/* Top Bar: never wrap buttons in drag-region; place dedicated drag spacers only in gaps */}
+      <header className="no-drag px-5 py-3.5 flex items-center justify-between gap-3 shrink-0 relative z-20">
+        <div className="no-drag flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
             title="收起全屏播放页 (Esc / F)"
-            className="px-3 py-1.5 rounded-xl border p-border p-surface p-hover text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+            className="no-drag px-3 py-1.5 rounded-xl border p-border p-surface p-hover text-xs font-medium flex items-center gap-1.5 cursor-pointer"
           >
             <ChevronDown className="w-4 h-4" />
             <span>收起</span>
@@ -199,8 +199,10 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           )}
         </div>
 
+        <div className={isOpen && !isOsFullScreen ? 'flex-1 h-8 drag-region' : 'flex-1 h-8 no-drag'} />
+
         {/* Center View Mode Switcher */}
-        <div className="no-drag flex items-center gap-1 p-1 rounded-xl border p-border p-surface text-xs">
+        <div className="no-drag flex items-center gap-1 p-1 rounded-xl border p-border p-surface text-xs shrink-0">
           {(
             [
               ['lyrics', '歌词沉浸'],
@@ -221,8 +223,10 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
           ))}
         </div>
 
+        <div className={isOpen && !isOsFullScreen ? 'flex-1 h-8 drag-region' : 'flex-1 h-8 no-drag'} />
+
         {/* Right Controls */}
-        <div className="no-drag flex items-center gap-1.5">
+        <div className="no-drag flex items-center gap-1.5 shrink-0">
           <div className="hidden md:flex items-center gap-1 p-0.5 rounded-lg border p-border p-surface text-xs">
             <button
               type="button"

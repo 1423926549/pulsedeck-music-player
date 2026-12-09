@@ -14,6 +14,7 @@ import type { ThemeId } from '../types/music';
 interface TitleBarProps {
   theme: ThemeId;
   isMaximized: boolean;
+  disableDrag?: boolean;
   brandDotRef: React.RefObject<HTMLSpanElement>;
   onThemeChange: (theme: ThemeId) => void;
   onImportFiles: () => void;
@@ -28,6 +29,7 @@ interface TitleBarProps {
 export const TitleBar: React.FC<TitleBarProps> = ({
   theme,
   isMaximized,
+  disableDrag = false,
   brandDotRef,
   onThemeChange,
   onImportFiles,
@@ -39,7 +41,11 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   onCloseToTray,
 }) => {
   return (
-    <header className="drag-region p-sidebar border-b p-border px-3 py-2 flex items-center justify-between gap-2 shrink-0 relative z-20">
+    <header
+      className={`${
+        disableDrag ? 'no-drag' : 'drag-region'
+      } p-sidebar border-b p-border px-3 py-2 flex items-center justify-between gap-2 shrink-0 relative z-20`}
+    >
       {/* Left: Brand & Skin Switcher */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 font-semibold text-sm p-title-font shrink-0">
