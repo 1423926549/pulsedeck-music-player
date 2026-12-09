@@ -278,3 +278,25 @@ input[type='range'].h-slider {
   accent-color: var(--p-accent);
   cursor: pointer;
 }
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sheet-enter {
+  animation: sheetSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lyric-line.lyric-cinema-active {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1.07);
+  text-shadow: 0 0 28px var(--p-glow);
+}

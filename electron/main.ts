@@ -124,6 +124,7 @@ function toggleMiniWindow(enable: boolean): boolean {
   if (enable === isMiniMode) return isMiniMode;
 
   if (enable) {
+    if (mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
     if (mainWindow.isMaximized()) mainWindow.unmaximize();
     savedNormalBounds = mainWindow.getBounds();
     isMiniMode = true;
@@ -156,6 +157,7 @@ function toggleMiniWindow(enable: boolean): boolean {
   mainWindow.webContents.send('window:stateChange', {
     isMaximized: mainWindow.isMaximized(),
     isMiniMode,
+    isFullScreen: mainWindow.isFullScreen(),
   });
   return isMiniMode;
 }
@@ -186,10 +188,32 @@ function createWindow(): void {
   });
 
   mainWindow.on('maximize', () => {
-    mainWindow?.webContents.send('window:stateChange', { isMaximized: true, isMiniMode });
+    mainWindow?.webContents.send('window:stateChange', {
+      isMaximized: true,
+      isMiniMode,
+      isFullScreen: mainWindow.isFullScreen(),
+    });
   });
   mainWindow.on('unmaximize', () => {
-    mainWindow?.webContents.send('window:stateChange', { isMaximized: false, isMiniMode });
+    mainWindow?.webContents.send('window:stateChange', {
+      isMaximized: false,
+      isMiniMode,
+      isFullScreen: mainWindow.isFullScreen(),
+    });
+  });
+  mainWindow.on('enter-full-screen', () => {
+    mainWindow?.webContents.send('window:stateChange', {
+      isMaximized: mainWindow.isMaximized(),
+      isMiniMode,
+      isFullScreen: true,
+    });
+  });
+  mainWindow.on('leave-full-screen', () => {
+    mainWindow?.webContents.send('window:stateChange', {
+      isMaximized: mainWindow.isMaximized(),
+      isMiniMode,
+      isFullScreen: false,
+    });
   });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL;
@@ -325,6 +349,12 @@ function setupIpc(): void {
     app.quit();
   });
   ipcMain.handle('window:isMaximized', () => mainWindow?.isMaximized() ?? false);
+  ipcMain.handle('window:isFullScreen', () => mainWindow?.isFullScreen() ?? false);
+  ipcMain.handle('window:setFullScreen', (_e, enable: boolean) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return false;
+    mainWindow.setFullScreen(Boolean(enable));
+    return mainWindow.isFullScreen();
+  });
   ipcMain.handle('window:setMiniMode', (_e, enable: boolean) => toggleMiniWindow(enable));
 
   ipcMain.handle('tray:updateNowPlaying', (_e, info: { title?: string; artist?: string }) => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Heart,
+  Maximize2,
   Pause,
   Play,
   Repeat,
@@ -35,6 +36,7 @@ interface PlayerBarProps {
   onCyclePlayMode: () => void;
   onQuickLyrics: () => void;
   onQuickEq: () => void;
+  onOpenFullPlayer: () => void;
 }
 
 export const PlayerBar: React.FC<PlayerBarProps> = ({
@@ -57,6 +59,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   onCyclePlayMode,
   onQuickLyrics,
   onQuickEq,
+  onOpenFullPlayer,
 }) => {
   const duration = track?.duration || 0;
   const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -70,9 +73,14 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
       <div className="flex items-center gap-3 w-64 min-w-0">
         <div
           ref={barCoverRef}
-          className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border p-border shadow-sm transition-transform duration-100"
+          onClick={onOpenFullPlayer}
+          title="展开全屏播放页 (F)"
+          className="group relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border p-border shadow-sm transition-transform duration-100 cursor-pointer"
         >
           <CoverArt track={track} className="w-full h-full" />
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <Maximize2 className="w-4 h-4 text-white" />
+          </div>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -186,6 +194,15 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
           title="实时小频谱（点击打开 EQ）"
           className="shrink-0 rounded border p-border p-content cursor-pointer"
         />
+        <button
+          type="button"
+          onClick={onOpenFullPlayer}
+          title="展开全屏播放页 (F)"
+          className="px-2 py-1 rounded-md border p-border p-hover text-xs cursor-pointer flex items-center gap-1"
+        >
+          <Maximize2 className="w-3.5 h-3.5" />
+          <span className="hidden xl:inline">全屏</span>
+        </button>
         <button
           type="button"
           onClick={onQuickEq}

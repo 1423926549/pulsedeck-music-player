@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { FileText, X } from 'lucide-react';
+import { FileText, Maximize2, X } from 'lucide-react';
 import { EQ_BANDS, EQ_PRESETS } from '../core/audioEngine';
 import type {
   EqPresetId,
@@ -35,6 +35,7 @@ interface InspectorPanelProps {
   onEqPresetSelect: (preset: Exclude<EqPresetId, 'custom'>) => void;
   onJumpQueue: (trackId: string) => void;
   onRemoveFromQueue: (trackId: string) => void;
+  onOpenFullPlayer: () => void;
 }
 
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({
@@ -61,6 +62,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onEqPresetSelect,
   onJumpQueue,
   onRemoveFromQueue,
+  onOpenFullPlayer,
 }) => {
   const tiltRef = useRef<HTMLDivElement | null>(null);
   const activeLyricElRef = useRef<HTMLButtonElement | null>(null);
@@ -152,6 +154,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   {track?.album ?? '本地专辑'}
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={onOpenFullPlayer}
+                title="展开沉浸全屏播放页 (F)"
+                className="relative z-10 p-2 rounded-lg border p-border p-content p-hover cursor-pointer shrink-0"
+              >
+                <Maximize2 className="w-4 h-4 p-accent-text" />
+              </button>
             </div>
           ) : (
             <div className="shrink-0 p-3 rounded-xl border p-border p-surface space-y-2.5">
@@ -165,6 +175,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   </div>
                   <div className="text-xs p-muted truncate mt-0.5">{track?.artist ?? '--'}</div>
                 </div>
+                <button
+                  type="button"
+                  onClick={onOpenFullPlayer}
+                  title="展开沉浸全屏播放页 (F)"
+                  className="p-1.5 rounded-lg border p-border p-hover cursor-pointer shrink-0"
+                >
+                  <Maximize2 className="w-3.5 h-3.5 p-accent-text" />
+                </button>
                 <span className="px-2 py-0.5 rounded border p-border text-xs p-accent-text shrink-0">
                   {track?.sampleRate ? `${Math.round(track.sampleRate / 1000)}kHz` : '24bit'}
                 </span>

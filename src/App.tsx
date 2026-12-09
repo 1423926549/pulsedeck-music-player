@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FullscreenPlayer, type FullViewMode } from './components/FullscreenPlayer';
 import { InspectorPanel } from './components/InspectorPanel';
 import { MiniPlayer } from './components/MiniPlayer';
 import { PlaylistModal, ShortcutsModal, SourcesModal } from './components/Modals';
@@ -52,6 +53,9 @@ export function App() {
 
   const [isMiniMode, setIsMiniMode] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [isOsFullScreen, setIsOsFullScreen] = useState(false);
+  const [isFullPlayer, setIsFullPlayer] = useState(false);
+  const [fullViewMode, setFullViewMode] = useState<FullViewMode>('lyrics');
   const [isScanning, setIsScanning] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [popFavId, setPopFavId] = useState<string | null>(null);
@@ -69,6 +73,8 @@ export function App() {
   const vuLeftRef = useRef<HTMLDivElement | null>(null);
   const vuRightRef = useRef<HTMLDivElement | null>(null);
   const spectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fullSpectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fullHaloRef = useRef<HTMLDivElement | null>(null);
   const miniSpectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const smoothBassRef = useRef(0);
   const smoothMidRef = useRef(0);
@@ -162,6 +168,8 @@ export function App() {
       }
       const max = await window.electronAPI?.isMaximized();
       if (!cancelled && typeof max === 'boolean') setIsMaximized(max);
+      const fs = await window.electronAPI?.isFullScreen();
+      if (!cancelled && typeof fs === 'boolean') setIsOsFullScreen(fs);
       setHydrated(true);
     }
     void boot();
@@ -306,6 +314,8 @@ export function App() {
     const unsubWin = window.electronAPI?.onWindowStateChange((st) => {
       setIsMaximized(st.isMaximized);
       setIsMiniMode(st.isMiniMode);
+      if (typeof st.isFullScreen === 'boolean') setIsOsFullScreen(st.isFullScreen);
+      if (st.isMiniMode) setIsFullPlayer(false);
     });
     return () => {
       unsubCmd?.();
@@ -341,6 +351,18 @@ export function App() {
         });
       } else if (e.key === 'm' || e.key === 'M') {
         void window.electronAPI?.setMiniMode(!isMiniMode);
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (isMiniMode) void window.electronAPI?.setMiniMode(false);
+        setIsFullPlayer((v) => !v);
+      } else if (e.key === 'F11') {
+        e.preventDefault();
+        void window.electronAPI?.setFullScreen(!isOsFullScreen);
+      } else if (e.key === 'Escape') {
+        if (isOsFullScreen) {
+          void window.electronAPI?.setFullScreen(false);
+        } else if (isFullPlayer) {
+          setIsFullPlayer(false);
+        }
       } else if (e.key === 'l' || e.key === 'L') {
         if (isMiniMode) void window.electronAPI?.setMiniMode(false);
         setInspectorTab('lyrics');
@@ -351,7 +373,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [togglePlay, currentTime, isMiniMode]);
+  }, [togglePlay, currentTime, isMiniMode, isFullPlayer, isOsFullScreen]);
 
   // 60fps Audio-Reactive Loop (Canvases + Aurora Halo + DAW VU Meters)
   useEffect(() => {
@@ -390,12 +412,90 @@ export function App() {
         updateVu(vuRightRef.current, rLvl);
       }
 
+      if (isFullPlayer && fullHaloRef.current) {
+        fullHaloRef.current.style.transform = `scale(${(0.96 + sb * 0.55).toFixed(2)})`;
+        fullHaloRef.current.style.opacity = (0.28 + sb * 0.52).toFixed(2);
+      }
+
       const accent = theme === 'aurora' ? '#818cf8' : '#22d3ee';
       const accent2 = theme === 'aurora' ? '#38bdf8' : '#34d399';
 
+      const renderSpectrumCanvas = (
+        target: HTMLCanvasElement | null,
+        barCount: number
+      ) => {
+        if (!target) return;
+        const rect = target.parentElement?.getBoundingClientRect();
+        if (!rect || rect.width <= 0 || rect.height <= 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.floor(rect.width * dpr);
+        const th = Math.floor(rect.height * dpr);
+        if (target.width !== tw || target.height !== th) {
+          target.width = tw;
+          target.height = th;
+        }
+        const ctx = target.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const grad = ctx.createLinearGradient(0, h, 0, 0);
+        grad.addColorStop(0, accent);
+        grad.addColorStop(1, accent2);
+
+        if (vizMode === 'bars') {
+          const gap = 3;
+          const barW = Math.max(2, (w - gap * (barCount + 1)) / barCount);
+          for (let i = 0; i < barCount; i++) {
+            const val = freq[Math.floor((i / barCount) * (freq.length * 0.72))] / 255;
+            const barH = Math.max(4, val * (h - 18));
+            const x = gap + i * (barW + gap);
+            const y = h - barH - 6;
+            ctx.fillStyle = grad;
+            ctx.globalAlpha = 0.5 + val * 0.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, 3);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        } else if (vizMode === 'wave') {
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          const slice = w / (wave.length - 1);
+          for (let i = 0; i < wave.length; i++) {
+            const y = ((wave[i] / 128) * h) / 2;
+            const x = i * slice;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        } else {
+          const cx = w / 2;
+          const cy = h / 2;
+          const rBase = Math.min(w, h) * 0.24;
+          const spokes = Math.max(44, barCount);
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < spokes; i++) {
+            const angle = (i / spokes) * Math.PI * 2 - Math.PI / 2;
+            const val = freq[Math.floor((i / spokes) * (freq.length * 0.65))] / 255;
+            const rOut = rBase + 6 + val * (Math.min(w, h) * 0.23);
+            ctx.strokeStyle = i % 2 === 0 ? accent : accent2;
+            ctx.globalAlpha = 0.45 + val * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(angle) * rBase, cy + Math.sin(angle) * rBase);
+            ctx.lineTo(cx + Math.cos(angle) * rOut, cy + Math.sin(angle) * rOut);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+      };
+
       // Mini bottom-bar spectrum
       const mini = miniSpectrumCanvasRef.current;
-      if (mini && !isMiniMode) {
+      if (mini && !isMiniMode && !isFullPlayer) {
         const ctx = mini.getContext('2d');
         if (ctx) {
           const w = mini.width;
@@ -415,85 +515,19 @@ export function App() {
         }
       }
 
-      // Full EQ spectrum canvas
-      const full = spectrumCanvasRef.current;
-      if (full && inspectorTab === 'eq' && !isMiniMode) {
-        const rect = full.parentElement?.getBoundingClientRect();
-        if (rect && rect.width > 0 && rect.height > 0) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const tw = Math.floor(rect.width * dpr);
-          const th = Math.floor(rect.height * dpr);
-          if (full.width !== tw || full.height !== th) {
-            full.width = tw;
-            full.height = th;
-          }
-          const ctx = full.getContext('2d');
-          if (ctx) {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const w = rect.width;
-            const h = rect.height;
-            ctx.clearRect(0, 0, w, h);
+      if (inspectorTab === 'eq' && !isMiniMode && !isFullPlayer) {
+        renderSpectrumCanvas(spectrumCanvasRef.current, 36);
+      }
 
-            const grad = ctx.createLinearGradient(0, h, 0, 0);
-            grad.addColorStop(0, accent);
-            grad.addColorStop(1, accent2);
-
-            if (vizMode === 'bars') {
-              const barCount = 36;
-              const gap = 3;
-              const barW = Math.max(2, (w - gap * (barCount + 1)) / barCount);
-              for (let i = 0; i < barCount; i++) {
-                const val = freq[Math.floor((i / barCount) * (freq.length * 0.72))] / 255;
-                const barH = Math.max(4, val * (h - 18));
-                const x = gap + i * (barW + gap);
-                const y = h - barH - 6;
-                ctx.fillStyle = grad;
-                ctx.globalAlpha = 0.5 + val * 0.5;
-                ctx.beginPath();
-                ctx.roundRect(x, y, barW, barH, 3);
-                ctx.fill();
-              }
-              ctx.globalAlpha = 1;
-            } else if (vizMode === 'wave') {
-              ctx.strokeStyle = accent;
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              const slice = w / (wave.length - 1);
-              for (let i = 0; i < wave.length; i++) {
-                const y = ((wave[i] / 128) * h) / 2;
-                const x = i * slice;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-              }
-              ctx.stroke();
-            } else {
-              const cx = w / 2;
-              const cy = h / 2;
-              const rBase = Math.min(w, h) * 0.24;
-              const spokes = 44;
-              ctx.lineWidth = 2.5;
-              for (let i = 0; i < spokes; i++) {
-                const angle = (i / spokes) * Math.PI * 2 - Math.PI / 2;
-                const val = freq[Math.floor((i / spokes) * (freq.length * 0.65))] / 255;
-                const rOut = rBase + 6 + val * (Math.min(w, h) * 0.23);
-                ctx.strokeStyle = i % 2 === 0 ? accent : accent2;
-                ctx.globalAlpha = 0.45 + val * 0.55;
-                ctx.beginPath();
-                ctx.moveTo(cx + Math.cos(angle) * rBase, cy + Math.sin(angle) * rBase);
-                ctx.lineTo(cx + Math.cos(angle) * rOut, cy + Math.sin(angle) * rOut);
-                ctx.stroke();
-              }
-              ctx.globalAlpha = 1;
-            }
-          }
-        }
+      if (isFullPlayer && fullViewMode === 'visualizer' && !isMiniMode) {
+        renderSpectrumCanvas(fullSpectrumCanvasRef.current, 56);
       }
 
       rafId = window.requestAnimationFrame(drawFrame);
     };
     rafId = window.requestAnimationFrame(drawFrame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [theme, isPlaying, isMiniMode, inspectorTab, vizMode]);
+  }, [theme, isPlaying, isMiniMode, isFullPlayer, fullViewMode, inspectorTab, vizMode]);
 
   const mergeTracks = useCallback((incoming: Track[], autoPlayFirst = false) => {
     if (!incoming.length) return;
@@ -783,6 +817,7 @@ export function App() {
               onRemoveFromQueue={(id) =>
                 setQueueIds((prev) => prev.filter((item) => item !== id))
               }
+              onOpenFullPlayer={() => setIsFullPlayer(true)}
             />
           </div>
 
@@ -812,7 +847,59 @@ export function App() {
             }}
             onQuickLyrics={() => setInspectorTab('lyrics')}
             onQuickEq={() => setInspectorTab('eq')}
+            onOpenFullPlayer={() => setIsFullPlayer(true)}
           />
+
+          {isFullPlayer && (
+            <FullscreenPlayer
+              theme={theme}
+              track={currentTrack}
+              isPlaying={isPlaying}
+              currentTime={currentTime}
+              volume={volume}
+              muted={muted}
+              playMode={playMode}
+              popFavId={popFavId}
+              lrcLines={lrcLines}
+              activeLyricIndex={activeLyricIndex}
+              vizMode={vizMode}
+              eqPreset={eqPreset}
+              isOsFullScreen={isOsFullScreen}
+              fullViewMode={fullViewMode}
+              fullHaloRef={fullHaloRef}
+              fullSpectrumCanvasRef={fullSpectrumCanvasRef}
+              onClose={() => setIsFullPlayer(false)}
+              onFullViewModeChange={setFullViewMode}
+              onThemeChange={setTheme}
+              onToggleOsFullScreen={() =>
+                void window.electronAPI?.setFullScreen(!isOsFullScreen)
+              }
+              onToggleMini={() => {
+                setIsFullPlayer(false);
+                void window.electronAPI?.setMiniMode(true);
+              }}
+              onTogglePlay={() => void togglePlay()}
+              onPrev={() => stepTrack(-1)}
+              onNext={() => stepTrack(1)}
+              onSeek={(sec) => audioEngine.seek(sec)}
+              onVolumeChange={(v) => {
+                setVolume(v);
+                setMuted(v === 0);
+              }}
+              onToggleMute={() => setMuted((m) => !m)}
+              onToggleFavorite={handleToggleFavorite}
+              onCyclePlayMode={() => {
+                const order: PlayMode[] = ['loop', 'shuffle', 'single'];
+                setPlayMode((m) => order[(order.indexOf(m) + 1) % order.length]);
+              }}
+              onVizModeChange={setVizMode}
+              onEqPresetSelect={(preset) => {
+                setEqPreset(preset);
+                setEqGains([...EQ_PRESETS[preset].gains]);
+              }}
+              onImportLrcForCurrent={() => void handleImportLrcForCurrent()}
+            />
+          )}
 
           <PlaylistModal
             track={modalTrack}

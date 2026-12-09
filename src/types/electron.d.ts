@@ -6,6 +6,8 @@ export interface ElectronAPI {
   closeToTray: () => Promise<void>;
   quitApp: () => Promise<void>;
   isMaximized: () => Promise<boolean>;
+  isFullScreen: () => Promise<boolean>;
+  setFullScreen: (enable: boolean) => Promise<boolean>;
   setMiniMode: (enable: boolean) => Promise<boolean>;
   updateNowPlayingTray: (info: { title?: string; artist?: string }) => Promise<void>;
 
@@ -23,7 +25,7 @@ export interface ElectronAPI {
 
   onPlayerCommand: (callback: (command: string) => void) => () => void;
   onWindowStateChange: (
-    callback: (state: { isMaximized: boolean; isMiniMode: boolean }) => void
+    callback: (state: { isMaximized: boolean; isMiniMode: boolean; isFullScreen?: boolean }) => void
   ) => () => void;
 }
 

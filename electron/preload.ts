@@ -6,6 +6,8 @@ const electronAPI = {
   closeToTray: () => ipcRenderer.invoke('window:closeToTray'),
   quitApp: () => ipcRenderer.invoke('window:quit'),
   isMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+  isFullScreen: () => ipcRenderer.invoke('window:isFullScreen'),
+  setFullScreen: (enable: boolean) => ipcRenderer.invoke('window:setFullScreen', enable),
   setMiniMode: (enable: boolean) => ipcRenderer.invoke('window:setMiniMode', enable),
   updateNowPlayingTray: (info: { title?: string; artist?: string }) =>
     ipcRenderer.invoke('tray:updateNowPlaying', info),
@@ -33,11 +35,11 @@ const electronAPI = {
   },
 
   onWindowStateChange: (
-    callback: (state: { isMaximized: boolean; isMiniMode: boolean }) => void
+    callback: (state: { isMaximized: boolean; isMiniMode: boolean; isFullScreen?: boolean }) => void
   ) => {
     const handler = (
       _event: Electron.IpcRendererEvent,
-      state: { isMaximized: boolean; isMiniMode: boolean }
+      state: { isMaximized: boolean; isMiniMode: boolean; isFullScreen?: boolean }
     ) => callback(state);
     ipcRenderer.on('window:stateChange', handler);
     return () => ipcRenderer.removeListener('window:stateChange', handler);
