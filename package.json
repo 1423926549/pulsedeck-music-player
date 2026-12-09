@@ -1,0 +1,35 @@
+{
+  "name": "pulsedeck-music-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PulseDeck — Aurora Liquid Glass & Dark DAW Desktop Music Player",
+  "main": "dist-electron/main.mjs",
+  "scripts": {
+    "build:electron": "node scripts/build-electron.mjs",
+    "build:renderer": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
+    "build": "npm.cmd run typecheck && npm.cmd run build:renderer && npm.cmd run build:electron",
+    "dev": "concurrently -k \"vite\" \"node scripts/dev-electron.mjs\"",
+    "start": "npm.cmd run build && electron ."
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "music-metadata": "^10.6.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.1",
+    "esbuild": "^0.24.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}
