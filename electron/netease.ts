@@ -51,6 +51,7 @@ export interface NeteaseTrackPayload {
 }
 
 let cachedStore: NeteaseStore | null = null;
+let anonAttempted = false;
 
 function getStorePath(): string {
   return path.join(app.getPath('userData'), 'pulsedeck-netease.json');
@@ -100,9 +101,11 @@ async function ensureCookie(skipGuest = false): Promise<string> {
   if (store.userCookie) return store.userCookie;
   if (skipGuest) return '';
   if (store.guestCookie) return store.guestCookie;
+  if (anonAttempted) return '';
+  anonAttempted = true;
 
   try {
-    const body = await invokeRaw('register_anonimous', {}, '');
+    const body = await invokeRaw('register_anonimous', { crypto: 'weapi' }, '');
     if (typeof body?.cookie === 'string' && body.cookie) {
       store.guestCookie = body.cookie;
       saveStore(store);
@@ -331,14 +334,31 @@ export async function resolveNeteaseTrack(neteaseId: number): Promise<{
   bitrate?: number;
 }> {
   const [urlBody, lyricBody] = await Promise.all([
-    callApi('song_url_v1', { id: neteaseId, level: 'exhigh' }).catch(
+    callApi('song_url', { id: neteaseId, br: 999000 }).catch(
       () => ({}) as Record<string, any>
     ),
     callApi('lyric', { id: neteaseId }).catch(() => ({}) as Record<string, any>),
   ]);
 
-  const item = Array.isArray(urlBody?.data) ? urlBody.data[0] : null;
-  const rawUrl = item?.url ? upgradeHttps(String(item.url)) : '';
+  let item = Array.isArray(urlBody?.data) ? urlBody.data[0] : null;
+
+  if (!item?.url) {
+    const fallbackBody = await callApi('song_url', { id: neteaseId, br: 320000 }).catch(
+      () => ({}) as Record<string, any>
+    );
+    const fallbackItem = Array.isArray(fallbackBody?.data) ? fallbackBody.data[0] : null;
+    if (fallbackItem?.url) item = fallbackItem;
+  }
+
+  if (!item?.url && loadStore().mode === 'custom') {
+    const customV1 = await callApi('song_url_v1', { id: neteaseId, level: 'exhigh' }).catch(
+      () => ({}) as Record<string, any>
+    );
+    const v1Item = Array.isArray(customV1?.data) ? customV1.data[0] : null;
+    if (v1Item?.url) item = v1Item;
+  }
+
+  const rawUrl = item?.url ? String(item.url) : '';
   const audioUrl = rawUrl ? toProxyMediaUrl(rawUrl) : null;
   const isTrial = Boolean(item?.freeTrialInfo);
   const format = item?.type ? String(item.type).toUpperCase() : 'NETEASE';

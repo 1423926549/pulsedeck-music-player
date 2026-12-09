@@ -46,7 +46,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   const duration = track?.duration || 0;
 
   return (
-    <div className="drag-region liquid-surface w-full h-full p-3 flex flex-col justify-between p-surface relative z-20">
+    <div className="drag-region glass-chrome w-full h-full p-3 flex flex-col justify-between p-surface relative z-20">
       {/* Top Row: Cover + Info + Restore */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border p-border shadow-md">
@@ -65,7 +65,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
               type="button"
               onClick={() => onToggleFavorite(track.id)}
               title="收藏"
-              className="jelly-btn p-1.5 rounded-lg p-hover cursor-pointer"
+              className="apple-btn p-1.5 rounded-lg p-hover cursor-pointer"
             >
               <Heart
                 className={`w-4 h-4 ${
@@ -78,7 +78,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             type="button"
             onClick={onRestoreFull}
             title="还原主窗口 (M)"
-            className="jelly-btn p-1.5 rounded-lg border p-border p-hover cursor-pointer"
+            className="apple-btn p-1.5 rounded-lg border p-border p-hover cursor-pointer"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
@@ -107,7 +107,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           <button
             type="button"
             onClick={onToggleMute}
-            className="jelly-btn p-1 rounded-md p-hover cursor-pointer"
+            className="apple-btn p-1 rounded-md p-hover cursor-pointer"
             title="静音"
           >
             {muted ? <VolumeX className="w-4 h-4 p-muted" /> : <Volume2 className="w-4 h-4" />}
@@ -117,18 +117,15 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             <button
               type="button"
               onClick={onPrev}
-              className="jelly-btn w-8 h-8 rounded-full border p-border p-hover flex items-center justify-center cursor-pointer"
+              className="apple-btn w-8 h-8 rounded-full border p-border p-hover flex items-center justify-center cursor-pointer"
               title="上一首"
             >
               <SkipBack className="w-3.5 h-3.5 fill-current" />
             </button>
             <button
-              key={isPlaying ? 'play' : 'pause'}
               type="button"
               onClick={onTogglePlay}
-              className={`jelly-play jelly-play-bounce w-9 h-9 rounded-full p-accent-bg flex items-center justify-center cursor-pointer ${
-                isPlaying ? 'play-btn-pulsing' : ''
-              }`}
+              className="apple-play w-9 h-9 rounded-full p-accent-bg flex items-center justify-center cursor-pointer"
               title="播放 / 暂停"
             >
               {isPlaying ? (
@@ -140,7 +137,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             <button
               type="button"
               onClick={onNext}
-              className="jelly-btn w-8 h-8 rounded-full border p-border p-hover flex items-center justify-center cursor-pointer"
+              className="apple-btn w-8 h-8 rounded-full border p-border p-hover flex items-center justify-center cursor-pointer"
               title="下一首"
             >
               <SkipForward className="w-3.5 h-3.5 fill-current" />

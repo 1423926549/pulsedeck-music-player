@@ -78,16 +78,9 @@ export function App() {
   const [neteasePlaylistLoading, setNeteasePlaylistLoading] = useState(false);
   const [neteasePlaylistFromDiscover, setNeteasePlaylistFromDiscover] = useState(false);
 
-  // Refs for 60fps animations without React re-render overhead
-  const brandDotRef = useRef<HTMLSpanElement | null>(null);
-  const auroraOrb1Ref = useRef<HTMLDivElement | null>(null);
-  const auroraHaloRef = useRef<HTMLDivElement | null>(null);
-  const barCoverRef = useRef<HTMLDivElement | null>(null);
   const spectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fullSpectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const fullHaloRef = useRef<HTMLDivElement | null>(null);
   const miniSpectrumCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const smoothBassRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   const fullCloseTimerRef = useRef<number | null>(null);
 
@@ -112,7 +105,7 @@ export function App() {
     fullCloseTimerRef.current = window.setTimeout(() => {
       setIsFullMounted(false);
       fullCloseTimerRef.current = null;
-    }, 420);
+    }, 340);
   }, []);
 
   useEffect(() => {
@@ -510,35 +503,14 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [togglePlay, currentTime, isMiniMode, isFullOpen, isOsFullScreen, openFullPlayer, closeFullPlayer]);
 
-  // 60fps Audio-Reactive Loop (Canvases + Aurora Halo)
+  // Audio-reactive spectrum canvases (runs rAF only while actively playing)
   useEffect(() => {
     let rafId = 0;
+    const accent = '#818cf8';
+    const accent2 = '#38bdf8';
+
     const drawFrame = () => {
-      const { freq, wave, bass } = audioEngine.sampleVisualizer();
-      smoothBassRef.current += (bass - smoothBassRef.current) * 0.22;
-      const sb = smoothBassRef.current;
-
-      if (brandDotRef.current) {
-        brandDotRef.current.style.transform = `scale(${(1 + sb * 0.55).toFixed(2)})`;
-      }
-      if (barCoverRef.current) {
-        barCoverRef.current.style.transform = `scale(${(1 + sb * 0.06).toFixed(3)})`;
-      }
-      if (auroraOrb1Ref.current) {
-        auroraOrb1Ref.current.style.opacity = (0.35 + sb * 0.38).toFixed(2);
-      }
-      if (auroraHaloRef.current) {
-        auroraHaloRef.current.style.transform = `scale(${(0.95 + sb * 0.55).toFixed(2)})`;
-        auroraHaloRef.current.style.opacity = (0.3 + sb * 0.55).toFixed(2);
-      }
-
-      if (isFullMounted && isFullOpen && fullHaloRef.current) {
-        fullHaloRef.current.style.transform = `scale(${(0.96 + sb * 0.55).toFixed(2)})`;
-        fullHaloRef.current.style.opacity = (0.28 + sb * 0.52).toFixed(2);
-      }
-
-      const accent = '#818cf8';
-      const accent2 = '#38bdf8';
+      const { freq, wave } = audioEngine.sampleVisualizer();
 
       const renderSpectrumCanvas = (
         target: HTMLCanvasElement | null,
@@ -643,10 +615,15 @@ export function App() {
         renderSpectrumCanvas(fullSpectrumCanvasRef.current, 56);
       }
 
-      rafId = window.requestAnimationFrame(drawFrame);
+      if (isPlaying) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
     };
-    rafId = window.requestAnimationFrame(drawFrame);
-    return () => window.cancelAnimationFrame(rafId);
+
+    drawFrame();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [isPlaying, isMiniMode, isFullMounted, isFullOpen, fullViewMode, inspectorTab, vizMode]);
 
   const mergeTracks = useCallback((incoming: Track[], autoPlayFirst = false) => {
@@ -857,22 +834,8 @@ export function App() {
       onDrop={handleDrop}
       className="app-shell theme-aurora w-full h-full flex flex-col relative overflow-hidden border p-border"
     >
-      {/* Aurora Gradient Mesh Layer */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-        <div
-          ref={auroraOrb1Ref}
-          className="aurora-orb-a liquid-blob absolute -top-24 -left-20 w-96 h-96 blur-3xl opacity-45 transition-opacity duration-150"
-          style={{ background: 'radial-gradient(circle, #6366f1, transparent 70%)' }}
-        />
-        <div
-          className="aurora-orb-b liquid-blob absolute -bottom-28 right-10 w-[440px] h-[440px] blur-3xl opacity-40"
-          style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }}
-        />
-        <div
-          className="liquid-blob absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 blur-3xl opacity-25"
-          style={{ background: 'radial-gradient(circle, #ec4899, transparent 70%)' }}
-        />
-      </div>
+      {/* Static Layered Aurora Backdrop */}
+      <div className="aurora-backdrop pointer-events-none absolute inset-0 z-0" />
 
       {isMiniMode ? (
         <MiniPlayer
@@ -899,7 +862,6 @@ export function App() {
             <TitleBar
             isMaximized={isMaximized}
             disableDrag={isFullMounted}
-            brandDotRef={brandDotRef}
             onImportFiles={() => void handleImportFiles()}
             onImportFolder={() => void handleImportFolder()}
             onToggleMini={() => void window.electronAPI?.setMiniMode(true)}
@@ -1008,7 +970,6 @@ export function App() {
               eqGains={eqGains}
               eqPreset={eqPreset}
               queueTracks={queueTracks}
-              auroraHaloRef={auroraHaloRef}
               spectrumCanvasRef={spectrumCanvasRef}
               onTabChange={setInspectorTab}
               onSeek={(sec) => audioEngine.seek(sec)}
@@ -1039,7 +1000,6 @@ export function App() {
             muted={muted}
             playMode={playMode}
             popFavId={popFavId}
-            barCoverRef={barCoverRef}
             miniSpectrumCanvasRef={miniSpectrumCanvasRef}
             onTogglePlay={() => void togglePlay()}
             onPrev={() => stepTrack(-1)}
@@ -1076,7 +1036,6 @@ export function App() {
               eqPreset={eqPreset}
               isOsFullScreen={isOsFullScreen}
               fullViewMode={fullViewMode}
-              fullHaloRef={fullHaloRef}
               fullSpectrumCanvasRef={fullSpectrumCanvasRef}
               onClose={closeFullPlayer}
               onFullViewModeChange={setFullViewMode}
@@ -1123,7 +1082,7 @@ export function App() {
       )}
 
       {toast && (
-        <div className="droplet-pop liquid-surface fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl border p-border p-surface text-xs font-medium pointer-events-none">
+        <div className="apple-pop glass-chrome fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl border p-border p-surface text-xs font-medium pointer-events-none">
           {toast}
         </div>
       )}

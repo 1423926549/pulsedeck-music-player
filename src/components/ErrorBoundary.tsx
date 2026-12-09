@@ -34,14 +34,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
     return (
       <div className="app-shell theme-aurora w-full h-full flex items-center justify-center p-6 border p-border">
-        <div className="liquid-surface max-w-md w-full rounded-2xl border p-border p-surface p-5 space-y-3 text-center">
+        <div className="glass-chrome max-w-md w-full rounded-2xl border p-border p-surface p-5 space-y-3 text-center">
           <div className="text-sm font-semibold">界面遇到异常</div>
           <div className="text-xs p-muted break-words">{this.state.message}</div>
           <div className="pt-1 flex justify-center">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="jelly-btn px-4 py-1.5 rounded-xl p-accent-bg text-xs font-medium cursor-pointer"
+              className="apple-btn px-4 py-1.5 rounded-xl p-accent-bg text-xs font-medium cursor-pointer"
             >
               重新加载界面
             </button>

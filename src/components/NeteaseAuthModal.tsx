@@ -160,24 +160,24 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="droplet-pop liquid-surface w-full max-w-sm rounded-2xl border p-border p-surface p-4 space-y-4"
+        className="apple-pop glass-chrome w-full max-w-sm rounded-2xl border p-border p-surface p-4 space-y-4"
       >
         <div className="flex items-center justify-between">
           <span className="font-semibold text-sm">网易云音乐</span>
           <button
             type="button"
             onClick={onClose}
-            className="jelly-btn p-muted p-1 rounded-lg p-hover cursor-pointer"
+            className="apple-btn p-muted p-1 rounded-lg p-hover cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Sliding Liquid 2-Tab Capsule */}
+        {/* Sliding 2-Tab Capsule */}
         <div className="relative grid grid-cols-2 p-1 rounded-xl p-content border p-border text-xs">
           <div
             style={{ transform: `translateX(${tabIdx * 100}%)` }}
-            className="liquid-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-lg pointer-events-none"
+            className="apple-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-lg pointer-events-none"
           />
           <button
             type="button"
@@ -205,7 +205,7 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
         </div>
 
         {tab === 'qr' ? (
-          <div className="droplet-pop flex flex-col items-center gap-3 py-2">
+          <div className="apple-fade flex flex-col items-center gap-3 py-2">
             <div className="w-44 h-44 rounded-2xl bg-white p-2.5 flex items-center justify-center relative overflow-hidden shadow-lg">
               {qrimg ? (
                 <img src={qrimg} alt="网易云登录二维码" className="w-full h-full object-contain" />
@@ -226,7 +226,7 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
             <div className="text-xs p-muted text-center">{statusText}</div>
           </div>
         ) : (
-          <div className="droplet-pop space-y-3 text-xs">
+          <div className="apple-fade space-y-3 text-xs">
             <div className="space-y-2">
               <label className="flex items-start gap-2.5 p-2.5 rounded-xl border p-border p-content cursor-pointer">
                 <input
@@ -271,7 +271,7 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="jelly-btn px-3 py-1.5 rounded-lg p-muted p-hover cursor-pointer"
+                className="apple-btn px-3 py-1.5 rounded-lg p-muted p-hover cursor-pointer"
               >
                 取消
               </button>
@@ -279,7 +279,7 @@ export const NeteaseAuthModal: React.FC<NeteaseAuthModalProps> = ({
                 type="button"
                 disabled={saving || (mode === 'custom' && !customUrl.trim())}
                 onClick={() => void handleSaveConfig()}
-                className="jelly-btn px-3.5 py-1.5 rounded-lg p-accent-bg font-medium disabled:opacity-40 cursor-pointer"
+                className="apple-btn px-3.5 py-1.5 rounded-lg p-accent-bg font-medium disabled:opacity-40 cursor-pointer"
               >
                 保存设置
               </button>

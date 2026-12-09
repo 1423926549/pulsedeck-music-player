@@ -141,8 +141,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
             <div
               key={t.id}
               onClick={() => onPlayTrack(t, items)}
-              style={{ animationDelay: `${Math.min(idx * 18, 160)}ms` }}
-              className={`row-enter jelly-row group flex items-center gap-3 px-2.5 py-2 rounded-xl border cursor-pointer ${
+              className={`apple-row group flex items-center gap-3 px-2.5 py-2 rounded-xl border cursor-pointer ${
                 isCur ? 'p-active p-border' : 'border-transparent p-hover'
               }`}
             >
@@ -197,12 +196,12 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
                     onToggleFavorite(t);
                   }}
                   title="收藏到我喜欢"
-                  className={`jelly-btn p-1.5 rounded-lg p-hover cursor-pointer ${
+                  className={`apple-btn p-1.5 rounded-lg p-hover cursor-pointer ${
                     isFav ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                   }`}
                 >
                   <Heart
-                    className={`w-4 h-4 ${popFavId === t.id ? 'heart-pop ' : ''}${
+                    className={`w-4 h-4 ${popFavId === t.id ? 'apple-heart-pop ' : ''}${
                       isFav ? 'text-rose-500 fill-rose-500' : 'p-muted'
                     }`}
                   />
@@ -215,7 +214,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
                     onAppendToQueue(t);
                   }}
                   title="加入播放队列"
-                  className="jelly-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
+                  className="apple-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
                 >
                   <ListPlus className="w-4 h-4" />
                 </button>
@@ -227,7 +226,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
                     onOpenAddPlaylist(t);
                   }}
                   title="添加到本地歌单"
-                  className="jelly-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
+                  className="apple-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -247,7 +246,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
             <button
               type="button"
               onClick={onBackFromPlaylist}
-              className="jelly-btn p-1.5 rounded-lg border p-border p-surface p-hover cursor-pointer"
+              className="apple-btn p-1.5 rounded-lg border p-border p-surface p-hover cursor-pointer"
               title="返回"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -272,7 +271,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
             <button
               type="button"
               onClick={() => onPlayTrack(playlistTracks[0], playlistTracks)}
-              className="jelly-btn px-3 py-1.5 rounded-xl p-accent-bg text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="apple-btn px-3 py-1.5 rounded-xl p-accent-bg text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>播放全部</span>
@@ -318,7 +317,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
         <div className="relative grid grid-cols-3 p-1 rounded-xl p-content border p-border text-xs w-56 shrink-0">
           <div
             style={{ transform: `translateX(${tabIndex * 100}%)` }}
-            className="liquid-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg pointer-events-none"
+            className="apple-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg pointer-events-none"
           />
           {(
             [
@@ -359,13 +358,12 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
           renderTrackRows(searchTracks)
         ) : subTab === 'hot' ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {hotPlaylists.map((pl, idx) => (
+            {hotPlaylists.map((pl) => (
               <button
                 key={pl.id}
                 type="button"
                 onClick={() => onOpenPlaylist(pl, true)}
-                style={{ animationDelay: `${Math.min(idx * 25, 220)}ms` }}
-                className="row-enter jelly-row liquid-surface text-left rounded-xl border p-border p-surface p-2.5 p-hover cursor-pointer space-y-2"
+                className="apple-card text-left rounded-xl border p-border p-surface p-2.5 p-hover cursor-pointer space-y-2"
               >
                 <div className="w-full aspect-square rounded-lg overflow-hidden border p-border relative">
                   {pl.coverUrl && (
@@ -389,7 +387,7 @@ export const NeteaseView: React.FC<NeteaseViewProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="jelly-btn px-4 py-2 rounded-xl p-accent-bg font-medium flex items-center gap-1.5 cursor-pointer"
+              className="apple-btn px-4 py-2 rounded-xl p-accent-bg font-medium flex items-center gap-1.5 cursor-pointer"
             >
               <QrCode className="w-4 h-4" />
               <span>扫码登录网易云</span>

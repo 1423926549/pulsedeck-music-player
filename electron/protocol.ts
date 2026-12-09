@@ -43,7 +43,12 @@ export function toProxyMediaUrl(remoteUrl: string): string {
 
 function isAllowedNeteaseHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
-  return host.endsWith('.126.net') || host.endsWith('.163.com') || host === 'music.163.com';
+  return (
+    host.endsWith('.126.net') ||
+    host.endsWith('.127.net') ||
+    host.endsWith('.163.com') ||
+    host === 'music.163.com'
+  );
 }
 
 async function handleProxyRequest(request: Request, reqUrl: URL): Promise<Response> {
@@ -78,12 +83,30 @@ async function handleProxyRequest(request: Request, reqUrl: URL): Promise<Respon
     upstreamHeaders.Range = rangeHeader;
   }
 
-  const upstreamRes = await fetch(target.toString(), {
-    headers: upstreamHeaders,
-  });
+  let upstreamRes: globalThis.Response;
+  try {
+    upstreamRes = await fetch(target.toString(), {
+      headers: upstreamHeaders,
+    });
+  } catch {
+    const toggledUrl =
+      target.protocol === 'http:'
+        ? target.toString().replace(/^http:/i, 'https:')
+        : target.toString().replace(/^https:/i, 'http:');
+    upstreamRes = await fetch(toggledUrl, {
+      headers: upstreamHeaders,
+    });
+  }
+
+  const rawContentType = upstreamRes.headers.get('content-type') || '';
+  const inferredMime = MIME_MAP[path.extname(target.pathname).toLowerCase()] || 'audio/mpeg';
+  const contentType =
+    !rawContentType || rawContentType.toLowerCase().includes('octet-stream')
+      ? inferredMime
+      : rawContentType;
 
   const respHeaders: Record<string, string> = {
-    'Content-Type': upstreamRes.headers.get('content-type') || 'audio/mpeg',
+    'Content-Type': contentType,
     'Accept-Ranges': upstreamRes.headers.get('accept-ranges') || 'bytes',
     'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'public, max-age=600',

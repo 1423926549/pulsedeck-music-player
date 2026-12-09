@@ -70,7 +70,11 @@ class AudioEngine {
     this.audioEl.addEventListener('error', () => {
       if (this.currentTrack && !this.currentTrack.isDemo) {
         this.isPlayingState = false;
-        this.callbacks?.onError(`无法播放「${this.currentTrack.title}」，请检查本地文件是否存在`);
+        const msg =
+          this.currentTrack.sourceId === 'netease'
+            ? `无法播放「${this.currentTrack.title}」，音频流加载失败或链接已过期`
+            : `无法播放「${this.currentTrack.title}」，请检查本地文件是否存在`;
+        this.callbacks?.onError(msg);
       }
     });
   }
@@ -247,8 +251,11 @@ class AudioEngine {
       }
       try {
         await this.audioEl.play();
-      } catch {
+      } catch (err) {
         this.isPlayingState = false;
+        if ((err as { name?: string })?.name !== 'AbortError') {
+          this.callbacks?.onError(`无法播放「${this.currentTrack.title}」`);
+        }
       }
     } else {
       this.startDemoEngine(this.currentTrack);

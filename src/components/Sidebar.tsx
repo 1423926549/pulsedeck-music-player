@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('all')}
-              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`apple-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'all' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -95,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('favorites')}
-              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`apple-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'favorites' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('artists')}
-              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`apple-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'artists' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -122,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('albums')}
-              className={`jelly-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`apple-row w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'albums' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -143,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('netease_discover')}
-              className={`jelly-row w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`apple-row w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 view === 'netease_discover' ? 'p-active' : 'p-hover'
               }`}
             >
@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       type="button"
                       onClick={() => onSelectNeteasePlaylist(pl)}
                       title={pl.name}
-                      className={`jelly-row w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
+                      className={`apple-row w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
                         isAct ? 'p-active font-medium' : 'p-muted p-hover'
                       }`}
                     >
@@ -184,14 +184,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => setCreating(true)}
               title="新建歌单"
-              className="jelly-btn p-1 rounded-md p-muted hover:text-[var(--p-accent)] p-hover cursor-pointer"
+              className="apple-btn p-1 rounded-md p-muted hover:text-[var(--p-accent)] p-hover cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {creating && (
-            <div className="droplet-pop liquid-surface mb-2 p-2 rounded-lg border p-border p-surface space-y-1.5">
+            <div className="apple-pop mb-2 p-2 rounded-lg border p-border p-surface space-y-1.5">
               <input
                 type="text"
                 autoFocus
@@ -233,7 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div
                   key={pl.id}
                   onClick={() => onSelectView('playlist', pl.id)}
-                  className={`jelly-row group w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
+                  className={`apple-row group w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                     active ? 'p-active' : 'p-hover'
                   }`}
                 >
@@ -272,7 +272,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onRescanFolders}
               disabled={isScanning}
               title="刷新本地目录"
-              className="jelly-btn p-1 rounded-md p-hover p-accent-text disabled:opacity-40 cursor-pointer"
+              className="apple-btn p-1 rounded-md p-hover p-accent-text disabled:opacity-40 cursor-pointer"
             >
               <FolderSync className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
             </button>
@@ -294,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={() => onOpenNeteaseAuth('settings')}
                 title="网易云接口设置"
-                className="jelly-btn p-1 rounded-md p-muted hover:text-[var(--p-fg)] p-hover cursor-pointer"
+                className="apple-btn p-1 rounded-md p-muted hover:text-[var(--p-fg)] p-hover cursor-pointer"
               >
                 <Settings2 className="w-3.5 h-3.5" />
               </button>
@@ -302,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={onLogoutNetease}
                 title="退出网易云登录"
-                className="jelly-btn p-1 rounded-md p-muted hover:text-rose-400 p-hover cursor-pointer"
+                className="apple-btn p-1 rounded-md p-muted hover:text-rose-400 p-hover cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -312,7 +312,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => onOpenNeteaseAuth('qr')}
-            className="jelly-btn w-full px-2.5 py-2 rounded-xl border p-border p-surface p-hover text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+            className="apple-btn w-full px-2.5 py-2 rounded-xl border p-border p-surface p-hover text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Cloud className="w-3.5 h-3.5 p-accent-text" />
             <span>登录网易云</span>

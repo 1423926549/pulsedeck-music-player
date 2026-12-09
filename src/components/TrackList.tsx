@@ -75,13 +75,12 @@ export const TrackList: React.FC<TrackListProps> = ({
     const entries = Array.from(map.entries());
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {entries.map(([artist, items], idx) => (
+        {entries.map(([artist, items]) => (
           <button
             key={artist}
             type="button"
             onClick={() => onSelectArtist(artist)}
-            style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
-            className="row-enter jelly-row liquid-surface text-left rounded-xl border p-border p-surface p-3 p-hover cursor-pointer flex items-center gap-3"
+            className="apple-card text-left rounded-xl border p-border p-surface p-3 p-hover cursor-pointer flex items-center gap-3"
           >
             <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border p-border">
               <CoverArt track={items[0]} className="w-full h-full" />
@@ -106,13 +105,12 @@ export const TrackList: React.FC<TrackListProps> = ({
     const entries = Array.from(map.entries());
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {entries.map(([album, items], idx) => (
+        {entries.map(([album, items]) => (
           <button
             key={album}
             type="button"
             onClick={() => onSelectAlbum(album)}
-            style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
-            className="row-enter jelly-row liquid-surface text-left rounded-xl border p-border p-surface p-3 p-hover cursor-pointer space-y-2"
+            className="apple-card text-left rounded-xl border p-border p-surface p-3 p-hover cursor-pointer space-y-2"
           >
             <div className="w-full aspect-square rounded-lg overflow-hidden border p-border">
               <CoverArt track={items[0]} className="w-full h-full" />
@@ -197,8 +195,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                 <div
                   key={t.id}
                   onClick={() => onPlayTrack(t.id, queueIds)}
-                  style={{ animationDelay: `${Math.min(idx * 22, 180)}ms` }}
-                  className={`row-enter jelly-row group flex items-center gap-3 px-2.5 py-2 rounded-xl border cursor-pointer ${
+                  className={`apple-row group flex items-center gap-3 px-2.5 py-2 rounded-xl border cursor-pointer ${
                     isCur ? 'p-active p-border' : 'border-transparent p-hover'
                   }`}
                 >
@@ -250,12 +247,12 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onToggleFavorite(t.id);
                       }}
                       title="收藏"
-                      className={`jelly-btn p-1.5 rounded-lg p-hover cursor-pointer ${
+                      className={`apple-btn p-1.5 rounded-lg p-hover cursor-pointer ${
                         t.favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                       }`}
                     >
                       <Heart
-                        className={`w-4 h-4 ${popFavId === t.id ? 'heart-pop ' : ''}${
+                        className={`w-4 h-4 ${popFavId === t.id ? 'apple-heart-pop ' : ''}${
                           t.favorite ? 'text-rose-500 fill-rose-500' : 'p-muted'
                         }`}
                       />
@@ -268,7 +265,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onOpenAddPlaylist(t.id);
                       }}
                       title="加入歌单"
-                      className="jelly-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
+                      className="apple-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover cursor-pointer p-muted"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -280,7 +277,7 @@ export const TrackList: React.FC<TrackListProps> = ({
                         onRemoveTrack(t.id);
                       }}
                       title="从曲库移除"
-                      className="jelly-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover hover:text-rose-400 cursor-pointer p-muted"
+                      className="apple-btn opacity-0 group-hover:opacity-100 p-1.5 rounded-lg p-hover hover:text-rose-400 cursor-pointer p-muted"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -295,7 +292,7 @@ export const TrackList: React.FC<TrackListProps> = ({
       {/* Drag & Drop Overlay */}
       {isDraggingOver && (
         <div className="absolute inset-3 z-40 rounded-2xl border-2 border-dashed border-[var(--p-accent)] p-surface flex flex-col items-center justify-center gap-2 pointer-events-none">
-          <Upload className="w-8 h-8 p-accent-text animate-bounce" />
+          <Upload className="w-8 h-8 p-accent-text" />
           <div className="text-sm font-semibold">松开即可导入本地音频或 LRC 歌词</div>
           <div className="text-xs p-muted">支持 MP3 / FLAC / WAV / OGG / M4A / LRC 或整个文件夹</div>
         </div>

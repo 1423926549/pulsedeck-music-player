@@ -20,7 +20,6 @@ interface InspectorPanelProps {
   eqGains: number[];
   eqPreset: EqPresetId;
   queueTracks: Track[];
-  auroraHaloRef: React.RefObject<HTMLDivElement>;
   spectrumCanvasRef: React.RefObject<HTMLCanvasElement>;
   onTabChange: (tab: InspectorTab) => void;
   onSeek: (sec: number) => void;
@@ -44,7 +43,6 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   eqGains,
   eqPreset,
   queueTracks,
-  auroraHaloRef,
   spectrumCanvasRef,
   onTabChange,
   onSeek,
@@ -57,7 +55,6 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onRemoveFromQueue,
   onOpenFullPlayer,
 }) => {
-  const tiltRef = useRef<HTMLDivElement | null>(null);
   const activeLyricElRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -65,23 +62,6 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       activeLyricElRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [activeLyricIndex, tab, track?.id]);
-
-  const handleTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = tiltRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.transition = 'transform 0.08s ease-out';
-    el.style.transform = `perspective(700px) rotateX(${(-y * 18).toFixed(1)}deg) rotateY(${(x * 18).toFixed(1)}deg) scale(1.04)`;
-  };
-
-  const handleTiltLeave = () => {
-    if (tiltRef.current) {
-      tiltRef.current.style.transition = '';
-      tiltRef.current.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) scale(1)';
-    }
-  };
 
   const tabIndex = tab === 'lyrics' ? 0 : tab === 'eq' ? 1 : 2;
 
@@ -92,7 +72,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         <div className="relative grid grid-cols-3 w-full p-1 rounded-xl p-content border p-border text-xs">
           <div
             style={{ transform: `translateX(${tabIndex * 100}%)` }}
-            className="liquid-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg pointer-events-none"
+            className="apple-pill-indicator absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg pointer-events-none"
           />
           <button
             type="button"
@@ -126,26 +106,14 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Tab 1: Stage + Depth-of-Field Synced Lyrics */}
       {tab === 'lyrics' && (
-        <div key="tab-lyrics" className="droplet-pop flex-1 flex flex-col min-h-0 p-3 gap-3">
-          <div className="liquid-surface shrink-0 flex items-center gap-3.5 p-3 rounded-xl border p-border p-surface relative overflow-hidden">
+        <div key="tab-lyrics" className="apple-fade flex-1 flex flex-col min-h-0 p-3 gap-3">
+          <div className="shrink-0 flex items-center gap-3.5 p-3 rounded-xl border p-border p-surface relative overflow-hidden">
             <div
-              ref={auroraHaloRef}
-              className="liquid-blob pointer-events-none absolute -left-6 -top-6 w-36 h-36 blur-2xl transition-transform duration-100"
-              style={{
-                background: 'radial-gradient(circle, var(--p-accent), transparent 70%)',
-                opacity: 0.45,
-              }}
-            />
-            <div
-              ref={tiltRef}
               onClick={onOpenFullPlayer}
-              onMouseMove={handleTiltMove}
-              onMouseLeave={handleTiltLeave}
               title="展开全屏播放 (F)"
-              className="group tilt-card w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-xl border p-border relative z-10 cursor-pointer"
+              className="group apple-cover w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-xl border p-border relative z-10 cursor-pointer"
             >
               <CoverArt track={track} className="w-full h-full" />
-              <div className="tilt-sheen absolute inset-0" />
               <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <Maximize2 className="w-5 h-5 text-white" />
               </div>
@@ -208,8 +176,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Tab 2: Spectrum & 5-Band EQ */}
       {tab === 'eq' && (
-        <div key="tab-eq" className="droplet-pop flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto nice-scroll">
-          <div className="liquid-surface rounded-xl border p-border p-surface p-3 space-y-2 shrink-0">
+        <div key="tab-eq" className="apple-fade flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto nice-scroll">
+          <div className="rounded-xl border p-border p-surface p-3 space-y-2 shrink-0">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold">实时音频频谱</span>
               <div className="flex items-center gap-1">
@@ -224,7 +192,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     key={mode}
                     type="button"
                     onClick={() => onVizModeChange(mode)}
-                    className={`jelly-btn px-2 py-1 rounded-lg border p-border text-xs cursor-pointer ${
+                    className={`apple-btn px-2 py-1 rounded-lg border p-border text-xs cursor-pointer ${
                       vizMode === mode ? 'p-accent-bg' : 'p-muted p-hover'
                     }`}
                   >
@@ -238,7 +206,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </div>
           </div>
 
-          <div className="liquid-surface rounded-xl border p-border p-surface p-3 space-y-3 flex-1">
+          <div className="rounded-xl border p-border p-surface p-3 space-y-3 flex-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold">5 段均衡器 (EQ)</span>
               <label className="flex items-center gap-1.5 text-xs cursor-pointer">
@@ -258,7 +226,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   key={key}
                   type="button"
                   onClick={() => onEqPresetSelect(key)}
-                  className={`jelly-btn py-1.5 rounded-lg border p-border cursor-pointer ${
+                  className={`apple-btn py-1.5 rounded-lg border p-border cursor-pointer ${
                     eqPreset === key ? 'p-accent-bg' : 'p-hover'
                   }`}
                 >
@@ -297,7 +265,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Tab 3: Playback Queue */}
       {tab === 'queue' && (
-        <div key="tab-queue" className="droplet-pop flex-1 flex flex-col min-h-0 p-3 gap-2">
+        <div key="tab-queue" className="apple-fade flex-1 flex flex-col min-h-0 p-3 gap-2">
           <div className="flex items-center justify-between text-xs p-muted px-1 shrink-0">
             <span>当前播放队列</span>
             <span>{queueTracks.length} 首</span>
