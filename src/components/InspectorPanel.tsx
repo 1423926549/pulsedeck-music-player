@@ -236,7 +236,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 导入 LRC
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto nice-scroll px-3 py-8 space-y-3.5 text-center">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar lyrics-fade-mask px-3 py-8 space-y-3.5 text-center">
               {lrcLines.length === 0 ? (
                 <div className="text-xs p-muted py-12">
                   暂无同步歌词，可点击右上角「导入 LRC」或将同名 .lrc 放在音频同目录
@@ -256,7 +256,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       ref={isAct ? activeLyricElRef : undefined}
                       type="button"
                       onClick={() => onSeek(line.time)}
-                      className={`lyric-line block w-full text-center px-2 py-1 rounded-lg cursor-pointer ${depthClass}`}
+                      className={`lyric-line lyric-center block w-full text-center px-2 py-1 rounded-lg cursor-pointer ${depthClass}`}
                     >
                       {line.text}
                     </button>

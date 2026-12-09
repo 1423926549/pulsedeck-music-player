@@ -31,6 +31,7 @@ import { CoverArt } from './CoverArt';
 export type FullViewMode = 'lyrics' | 'visualizer' | 'cinema';
 
 interface FullscreenPlayerProps {
+  isOpen: boolean;
   theme: ThemeId;
   track: Track | null;
   isPlaying: boolean;
@@ -66,6 +67,7 @@ interface FullscreenPlayerProps {
 }
 
 export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
+  isOpen,
   theme,
   track,
   isPlaying,
@@ -103,10 +105,15 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   const activeLyricRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if ((fullViewMode === 'lyrics' || fullViewMode === 'cinema') && activeLyricIndex >= 0 && activeLyricRef.current) {
+    if (
+      isOpen &&
+      (fullViewMode === 'lyrics' || fullViewMode === 'cinema') &&
+      activeLyricIndex >= 0 &&
+      activeLyricRef.current
+    ) {
       activeLyricRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-  }, [activeLyricIndex, fullViewMode, track?.id]);
+  }, [isOpen, activeLyricIndex, fullViewMode, track?.id]);
 
   const handleTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = tiltRef.current;
@@ -134,7 +141,12 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
   if (track?.bitrate) specParts.push(`${track.bitrate}kbps`);
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col overflow-hidden sheet-enter app-shell">
+    <div
+      aria-hidden={!isOpen}
+      className={`fixed inset-0 z-40 flex flex-col overflow-hidden fullscreen-sheet ${
+        isOpen ? 'is-open' : 'is-closed'
+      } app-shell`}
+    >
       {/* Blurred Cover Backdrop + Theme Ambient Layer */}
       {track?.coverUrl && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
@@ -263,7 +275,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                 {track?.artist ?? '--'} · {track?.album ?? '本地专辑'}
               </div>
             </div>
-            <div className="w-full flex-1 overflow-y-auto nice-scroll py-20 space-y-6 text-center">
+            <div className="w-full flex-1 overflow-y-auto overflow-x-hidden no-scrollbar lyrics-fade-mask py-20 px-8 space-y-6 text-center">
               {lrcLines.length === 0 ? (
                 <div className="py-24 space-y-3">
                   <div className="text-sm p-muted">暂无同步歌词</div>
@@ -291,7 +303,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                       ref={isAct ? activeLyricRef : undefined}
                       type="button"
                       onClick={() => onSeek(line.time)}
-                      className={`lyric-line block w-full text-center px-4 py-1.5 rounded-xl cursor-pointer ${cls}`}
+                      className={`lyric-line lyric-center block w-full text-center px-4 py-1.5 rounded-xl cursor-pointer ${cls}`}
                     >
                       {line.text}
                     </button>
@@ -360,7 +372,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
             {/* Right Column: Large Lyrics OR High-Res Visualizer */}
             <div className="md:col-span-7 h-full min-h-0 flex flex-col justify-center">
               {fullViewMode === 'lyrics' ? (
-                <div className="h-full max-h-[520px] overflow-y-auto nice-scroll px-4 py-24 space-y-5 text-left">
+                <div className="h-full max-h-[520px] overflow-y-auto overflow-x-hidden no-scrollbar lyrics-fade-mask pl-4 pr-8 py-24 space-y-5 text-left">
                   {lrcLines.length === 0 ? (
                     <div className="py-24 text-center space-y-3">
                       <div className="text-sm p-muted">暂无同步歌词，可点击左侧「导入 LRC」</div>
@@ -380,7 +392,7 @@ export const FullscreenPlayer: React.FC<FullscreenPlayerProps> = ({
                           ref={isAct ? activeLyricRef : undefined}
                           type="button"
                           onClick={() => onSeek(line.time)}
-                          className={`lyric-line block w-full text-left px-3 py-1 rounded-xl cursor-pointer ${cls}`}
+                          className={`lyric-line lyric-left block w-full text-left px-3 py-1 rounded-xl cursor-pointer ${cls}`}
                         >
                           {line.text}
                         </button>

@@ -709,7 +709,12 @@ export function App() {
         />
       ) : (
         <>
-          <TitleBar
+          <div
+            className={`flex-1 flex flex-col min-h-0 relative z-10 main-shell-recede ${
+              isFullPlayer ? 'receded' : ''
+            }`}
+          >
+            <TitleBar
             theme={theme}
             isMaximized={isMaximized}
             brandDotRef={brandDotRef}
@@ -845,14 +850,15 @@ export function App() {
               const order: PlayMode[] = ['loop', 'shuffle', 'single'];
               setPlayMode((m) => order[(order.indexOf(m) + 1) % order.length]);
             }}
-            onQuickLyrics={() => setInspectorTab('lyrics')}
-            onQuickEq={() => setInspectorTab('eq')}
-            onOpenFullPlayer={() => setIsFullPlayer(true)}
-          />
+              onQuickLyrics={() => setInspectorTab('lyrics')}
+              onQuickEq={() => setInspectorTab('eq')}
+              onOpenFullPlayer={() => setIsFullPlayer(true)}
+            />
+          </div>
 
-          {isFullPlayer && (
-            <FullscreenPlayer
-              theme={theme}
+          <FullscreenPlayer
+            isOpen={isFullPlayer}
+            theme={theme}
               track={currentTrack}
               isPlaying={isPlaying}
               currentTime={currentTime}
@@ -897,9 +903,8 @@ export function App() {
                 setEqPreset(preset);
                 setEqGains([...EQ_PRESETS[preset].gains]);
               }}
-              onImportLrcForCurrent={() => void handleImportLrcForCurrent()}
-            />
-          )}
+            onImportLrcForCurrent={() => void handleImportLrcForCurrent()}
+          />
 
           <PlaylistModal
             track={modalTrack}
