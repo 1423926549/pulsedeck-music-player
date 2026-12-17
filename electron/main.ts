@@ -127,6 +127,21 @@ function createProgrammaticTrayIcon(): Electron.NativeImage {
   return nativeImage.createFromBuffer(png);
 }
 
+function loadAppIcon(): Electron.NativeImage {
+  const candidates =
+    process.platform === 'win32'
+      ? ['../build/icon.ico', '../build/icon.png']
+      : ['../build/icon.png'];
+  for (const rel of candidates) {
+    const abs = path.join(__dirname, rel);
+    if (fs.existsSync(abs)) {
+      const img = nativeImage.createFromPath(abs);
+      if (!img.isEmpty()) return img;
+    }
+  }
+  return createProgrammaticTrayIcon();
+}
+
 function sendPlayerCommand(cmd: string): void {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('player:command', cmd);
@@ -186,6 +201,7 @@ function createWindow(): void {
     minHeight: 600,
     frame: false,
     show: !isSmoke,
+    icon: loadAppIcon(),
     backgroundColor: '#0b0f1c',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -269,9 +285,9 @@ function createWindow(): void {
 
 function createTray(): void {
   if (process.env.ELECTRON_SMOKE_TEST === '1') return;
-  const icon = createProgrammaticTrayIcon();
+  const icon = loadAppIcon().resize({ width: 32, height: 32 });
   tray = new Tray(icon);
-  tray.setToolTip('PulseDeck — 流光音乐播放器');
+  tray.setToolTip('流光音乐 · PulseDeck');
 
   const menu = Menu.buildFromTemplate([
     {

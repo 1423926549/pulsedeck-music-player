@@ -1,0 +1,80 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0)'
+        required: false
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and package Windows NSIS installer
+        run: npm run dist:win
+
+      - name: Verify app icons and installer artifacts
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          if (-not (Test-Path 'build/icon.png') -or -not (Test-Path 'build/icon.ico')) {
+            throw 'Missing build/icon.png or build/icon.ico'
+          }
+          $setup = Get-ChildItem -Path release -Filter 'pulsedeck-music-player-*-setup.exe' | Select-Object -First 1
+          $exe = Get-Item 'release/win-unpacked/PulseDeck Music Player.exe' -ErrorAction SilentlyContinue
+          if (-not $setup -or -not $exe) {
+            throw 'Missing packaged installer or unpacked executable'
+          }
+          foreach ($bin in @($setup.FullName, $exe.FullName)) {
+            $ico = [System.Drawing.Icon]::ExtractAssociatedIcon($bin)
+            if (-not $ico -or $ico.Width -le 0 -or $ico.Height -le 0) {
+              throw "Embedded Windows icon missing on $bin"
+            }
+            Write-Host "Verified icon ($($ico.Width)x$($ico.Height)) on $bin"
+          }
+          Write-Host "Installer: $($setup.FullName) ($($setup.Length) bytes)"
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ($env:INPUT_TAG) { $env:INPUT_TAG } else { 'v0.1.0' }
+          $setup = Get-ChildItem -Path release -Filter 'pulsedeck-music-player-*-setup.exe' | Select-Object -First 1
+          if (-not $setup) {
+            throw 'Installer asset not found'
+          }
+          $exists = $true
+          try {
+            gh release view $tag | Out-Null
+          } catch {
+            $exists = $false
+          }
+          if ($exists) {
+            gh release upload $tag $setup.FullName --clobber
+            gh release edit $tag --title "流光音乐" --notes-file ".github/RELEASE_NOTES.md"
+          } else {
+            gh release create $tag $setup.FullName --title "流光音乐" --notes-file ".github/RELEASE_NOTES.md"
+          }
